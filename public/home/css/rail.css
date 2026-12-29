@@ -1,4 +1,4 @@
-/* Left of the text on wide screens: the section list. */
+/* Left of the text on wide screens: the section list, and the cat on its cliff. */
 /* Section list in the left margin, only where there is room for it. */
 .legend { display: none; }
 @media (min-width: 70rem) {
@@ -15,3 +15,12 @@
 }
 @media (prefers-reduced-motion: reduce) { .legend svg { transition: none; } .legend.on svg, .legend a[aria-current] .word { animation: none; } }
 @media print { .legend { display: none; } }
+/* The cat on its cliff, in the lower left corner beside the text, where there is room for it. It arrives with the page and then stays put. */
+.perch { display: none; }
+@media (min-width: 76rem) and (min-height: 40rem) {
+  .perch { --h: min(86vh - 15rem, (50vw - 23.5rem) * 1.52, 36rem); display: block; position: absolute; top: calc(100vh - var(--h)); bottom: 0; right: calc(50% + 23.5rem); width: calc(var(--h) * 1270 / 950); pointer-events: none; }
+  .sit { position: sticky; top: calc(100vh - var(--h)); height: var(--h); opacity: 0; transition: opacity 0.6s; }
+  .sit.in { opacity: 1; }
+  .sit img, .sit canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+}
+@media print { .perch { display: none; } }
