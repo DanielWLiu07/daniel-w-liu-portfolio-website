@@ -1,0 +1,17 @@
+/* Left of the text on wide screens: the section list. */
+/* Section list in the left margin, only where there is room for it. */
+.legend { display: none; }
+@media (min-width: 70rem) {
+  main { position: relative; }
+  .legend { display: block; position: absolute; top: 14vh; bottom: 4rem; left: calc(50% - 19rem - 14.75rem); } /* a rail beside the text; same top as the sticky list below, so the list starts following exactly where Scroll lands */
+  .legend ul { position: sticky; top: 14vh; gap: 0.1rem; }
+  .legend a { display: flex; align-items: center; gap: 0.55rem; padding: 0.3rem 0.4rem 0.3rem 0; font: 400 1.25rem/1.2 var(--brush); color: var(--muted); text-decoration: none; }
+  .legend a { position: relative; margin-left: 2.25rem; }
+  .legend svg { position: absolute; z-index: -1; left: 0; top: 0; width: 6rem; height: 0.55rem; fill: #b81d1f; transform-origin: 0 50%; opacity: 0; -webkit-mask: linear-gradient(100deg, #000 46%, transparent 54%) 100% 0 / 230% 100% no-repeat; mask: linear-gradient(100deg, #000 46%, transparent 54%) 100% 0 / 230% 100% no-repeat; transition: opacity 0.28s ease-out, -webkit-mask-position 0s 0.28s, mask-position 0s 0.28s; } /* one stroke for the whole list: the script glides it from word to word */
+  .legend a[aria-current] { color: var(--fg); }
+  .legend.on svg { opacity: 1; -webkit-mask-position: 0 0; mask-position: 0 0; transition: opacity 0.06s, -webkit-mask-position 0.6s cubic-bezier(0.2, 0.55, 0.25, 1), mask-position 0.6s cubic-bezier(0.2, 0.55, 0.25, 1); } /* painted in once, when the first section is reached */
+  .legend.on svg, .legend a[aria-current] .word { animation: redrawn 0.84s step-end infinite; } /* the section being read keeps moving, with the same redraws and pace as hovering */
+  @keyframes redrawn { 0% { filter: url(#words-2); } 33.33% { filter: url(#words-3); } 66.67%, 100% { filter: url(#words-1); } }
+}
+@media (prefers-reduced-motion: reduce) { .legend svg { transition: none; } .legend.on svg, .legend a[aria-current] .word { animation: none; } }
+@media print { .legend { display: none; } }
