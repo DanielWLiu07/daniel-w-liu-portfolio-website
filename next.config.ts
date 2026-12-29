@@ -43,6 +43,8 @@ const nextConfig: NextConfig = {
     return [
       { source: asset, headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=2592000' }] },
       { source: asset, has: [{ type: 'query', key: 'v' }], headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
+      // The static home page's own styles and scripts are versioned the same way.
+      { source: '/home/:path*/:file([^/]+\\.(?:css|js))', has: [{ type: 'query', key: 'v' }], headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
     ]
   },
 
