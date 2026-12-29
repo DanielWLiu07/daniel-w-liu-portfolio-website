@@ -1,0 +1,127 @@
+/* The page itself: one column, everything visible without interaction. */
+:root {
+  --bg: #f7f7f5;
+  --fg: #161615;
+  --muted: #4b4b48;
+  --rule: #d6d3ca;
+  --accent: #161615;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --brush: "Caveat Brush", "Segoe Print", "Bradley Hand", cursive;
+  --pen: "Klee One", var(--sans);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 600 16px/1.6 var(--pen);
+  -webkit-font-smoothing: antialiased;
+  position: relative;
+  overflow-x: hidden;
+}
+/* Watercolour paper: a faint grain over the whole page, from the About
+   page's art. */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: url(/home/paper.webp?v=c03b4ae1) 0 0 / 384px; opacity: 0.45; pointer-events: none; }
+.name { display: block; width: 18.5rem; max-width: 80%; height: auto; margin-left: -0.3rem; }
+main {
+  max-width: 38rem;
+  margin: 0 auto;
+  padding: 4.5rem 1.25rem 4rem;
+}
+h1 { font-size: 1.5rem; line-height: 1.2; font-weight: 650; letter-spacing: -0.02em; margin: 0 0 0.75rem; }
+/* The painted name is purple watercolour; print it as black ink. */
+h2 { font: 400 1.9rem/1.1 var(--brush); margin: 0 0 0.9rem; }
+section { margin-top: 3.25rem; }
+p { margin: 0; }
+ol, ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; }
+a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: color 0.15s, text-decoration-color 0.15s;
+}
+a:hover { color: var(--accent); text-decoration-color: currentColor; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+.intro { max-width: 34rem; gap: 0.2rem; }
+.intro li { display: flex; width: fit-content; }
+.intro svg { flex: none; width: 0.85rem; height: 0.85rem; margin: 0.36rem 0.65rem 0 0.1rem; fill: var(--fg); overflow: visible; } /* a brushed star, painted a little differently on each line */
+.links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: 1.1rem; }
+.links a, .meta a { display: inline-flex; align-items: center; }
+/* Icons take the text colour, so they change with it on hover. */
+.ink, svg.logo { overflow: visible; }
+.ink { flex: none; width: 1.15em; height: 1.15em; margin-right: 0.35em; fill: currentColor; transition: transform 0.15s; }
+.links .ink { width: 1.8rem; height: 1.8rem; margin-right: 0.45rem; }
+a:hover .ink { transform: scale(1.1); }
+@media (prefers-reduced-motion: reduce) { .ink { transition: none; } a:hover .ink { transform: none; } }
+/* Each entry leads with what it is and ends the line with when. Company logos
+   hang in the left margin so every line of text shares one edge. */
+.item { position: relative; }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.6rem; }
+.what { font: 400 1.28rem/1.25 var(--brush); }
+/* Brush lettering is worn like the name: gaps along each stroke, fading ink. Every word has its own patch of wear in one sheet (--at, in em), in the paper's colour, laid over the ink and seen only through the letters. Made by hero-layout/ink/word_wear.py; new or changed words need a new sheet. */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .worn { padding: 0 0.1em; margin: 0 -0.1em; background: linear-gradient(var(--calm, transparent) 0 0), url(/home/word-wear.webp?v=0c457937) var(--at) / 17.5em auto no-repeat, currentColor; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .what .worn { --calm: rgb(22 22 21 / 0.2); } /* small lettering is worn a little less, to stay easy to read */
+  .legend .worn { line-height: 1.26; }
+  ::selection { -webkit-text-fill-color: currentColor; }
+}
+@media print { .worn { background: none; -webkit-text-fill-color: currentColor; } }
+@media (forced-colors: active) { .worn { background: none; -webkit-text-fill-color: currentColor; } }
+.org, .role { color: var(--muted); }
+.role { white-space: nowrap; }
+.when { margin-left: auto; font-size: 0.8rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.logo { position: absolute; left: -2.9rem; top: 0.1rem; width: 2rem; height: 2rem; object-fit: contain; }
+svg.logo { fill: var(--fg); }
+.wide { left: -3.8rem; width: 2.9rem; }
+.longer { left: -5.3rem; width: 4.4rem; }
+@media (max-width: 54rem) { .longer { left: -4.5rem; width: 3.7rem; } }
+.desc { margin-top: 0.15rem; }
+/* Projects: three pictures across, each with a name, a line or two and its links. */
+.grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.75rem 1.25rem; }
+.card { display: flex; flex-direction: column; }
+.shot { display: block; position: relative; margin-bottom: 0.6rem; border-radius: 6px; overflow: hidden; background: var(--rule); }
+/* A hairline inside the edge so pale pictures don't bleed into the paper. */
+.shot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1); pointer-events: none; }
+.shot img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; transition: transform 0.25s; }
+.shot:hover img { transform: scale(1.03); }
+.card .what a { text-decoration: none; }
+.card .desc { font-size: 0.9rem; line-height: 1.5; color: var(--muted); }
+.won { margin-top: 0.3rem; font-size: 0.75rem; line-height: 1.5; color: var(--accent); }
+.card .meta { margin-top: auto; padding-top: 0.45rem; font-size: 0.75rem; gap: 0 0.45rem; }
+.card .meta .ink { margin-right: 0.25em; }
+.meta { margin-top: 0.3rem; font-size: 0.9rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 0 0.9rem; }
+.more { margin-top: 1.25rem; color: var(--muted); }
+.rows { display: grid; gap: 1rem; }
+.rows p { display: grid; gap: 0.35rem; }
+.rows .when { margin: 0; }
+.kit { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; }
+.kit > span { display: inline-flex; align-items: center; white-space: nowrap; }
+.kit .ink { width: 1.5rem; height: 1.5rem; margin-right: 0.45rem; }
+/* The whole résumé as a sheet of paper, as wide as the text. */
+.sheet { display: block; background: #fff; border: 1px solid var(--rule); border-radius: 2px; transition: transform 0.25s; }
+.sheet img { display: block; width: 100%; height: auto; }
+.sheet:hover { transform: translateY(-0.25rem); }
+.sheet-links { margin-top: 1.25rem; }
+footer { margin-top: 3.5rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); font-size: 0.9rem; color: var(--muted); }
+/* No margin to hang a logo in: shrink it and set it inline before the name. */
+@media (max-width: 46rem) {
+  .logo { position: static; width: 1.25rem; height: 1.25rem; margin-right: 0.5rem; vertical-align: -0.25rem; }
+  .wide { width: 2.4rem; }
+  .longer { width: 3.6rem; }
+}
+@media (max-width: 36rem) {
+  main { padding-top: 3rem; }
+  .role { order: 1; flex-basis: 100%; }
+  .desc .when { flex-basis: 100%; margin-left: 0; }
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .shot img { aspect-ratio: 16 / 9; }
+}
+@media (prefers-reduced-motion: reduce) { a, .shot img, .sheet { transition: none; } }
+@media print {
+  :root { --bg: #fff; --fg: #000; --muted: #444; --rule: #bbb; }
+  main { padding-top: 0; }
+  footer, .sheet-part, body::before { display: none; }
+}
