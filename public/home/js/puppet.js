@@ -1,4 +1,4 @@
-/* What the two cats have in common: cloth hanging on springy chains. Lengths are in pixels of the drawing. */
+/* What the two cats have in common: cloth hanging on springy chains, and ears that follow the pointer. Lengths are in pixels of the drawing. */
 (function () {
   var clamp = ink.clamp;
   function reach(at, tip, wide) { return Math.exp(-(Math.pow(at[0] - tip[0], 2) + Math.pow(at[1] - tip[1], 2)) / wide); } /* 1 under the pointer, fading out around it */
@@ -33,5 +33,16 @@
     chains.forEach(function (c) {
       for (var s = 0; s < c.n; s++) { var a = c.ang[s] + c.a[s]; c.q[s + 1][0] = c.q[s][0] + Math.cos(a) * c.len[s]; c.q[s + 1][1] = c.q[s][1] + Math.sin(a) * c.len[s]; c.q[s + 1][2] = s + 1 < c.n ? (c.a[s] + c.a[s + 1]) / 2 : c.a[s]; }
     });
+  };
+
+  /* Two ears on springs. They lean by `lean`, lag behind a turn of the head, flick when the pointer brushes past, and otherwise keep still.
+     tips: where they end; most: how far they may bend. Returns { bend: [left, right], step }. */
+  ink.ears = function (tips, most) {
+    var bend = [0, 0], v = [0, 0];
+    return { bend: bend, step: function (h, lean, turn, push, tip) {
+      for (var i = 0; i < 2; i++) {
+        v[i] += (-190 * bend[i] - 15 * v[i] + (i ? 1 : -1) * (lean + 70 * push[0] * reach(tips[i], tip, 50000)) - turn) * h; bend[i] = clamp(bend[i] + v[i] * h, -most, most);
+      }
+    } };
   };
 })();
