@@ -13,18 +13,11 @@
 
   var R = D.region, B = D.bones, neck = B.neck, feet = B.feet;
 
-  /* A chain: segments that each swing on a spring, pulled along by the one before. */
-  function Chain(pts, o) {
-    var n = pts.length - 1, c = { p: pts, n: n, o: o, len: [], ang: [], a: new Float32Array(n), v: new Float32Array(n), q: [] };
-    for (var i = 0; i < n; i++) { var dx = pts[i + 1][0] - pts[i][0], dy = pts[i + 1][1] - pts[i][1]; c.len.push(Math.hypot(dx, dy)); c.ang.push(Math.atan2(dy, dx)); }
-    for (i = 0; i <= n; i++) c.q.push([pts[i][0], pts[i][1], 0]);
-    return c;
-  }
   var wing = [0.3, 0.4, 0.62, 0.9, 1], chains = {
-    cape: B.cape.map(function (p, i) { return Chain(p, { k: 46, c: 7.5, carry: 0.8, sway: 0.125 * wing[i], speed: 2.1, lag: 0.75, phase: i * 0.6, drag: 5 * wing[i], max: 0.5 }); }),
-    scarf0: [Chain(B.scarf0, { k: 52, c: 6, carry: 0.82, sway: 0.17, speed: 3.3, lag: 0.95, phase: 0, drag: 8, max: 0.75 })],
-    scarf1: [Chain(B.scarf1, { k: 46, c: 6, carry: 0.82, sway: 0.18, speed: 2.9, lag: 0.9, phase: 1.9, drag: 8, max: 0.75 })],
-    tail: [Chain(B.tail, { k: 30, c: 7, carry: 0.93, sway: 0.06, speed: 1.25, lag: 0.45, phase: 0.6, drag: 3, max: 0.7, look: 0.05 })]
+    cape: B.cape.map(function (p, i) { return ink.chain(p, { k: 46, c: 7.5, carry: 0.8, sway: 0.125 * wing[i], speed: 2.1, lag: 0.75, phase: i * 0.6, drag: 5 * wing[i], max: 0.5 }); }),
+    scarf0: [ink.chain(B.scarf0, { k: 52, c: 6, carry: 0.82, sway: 0.17, speed: 3.3, lag: 0.95, phase: 0, drag: 8, max: 0.75 })],
+    scarf1: [ink.chain(B.scarf1, { k: 46, c: 6, carry: 0.82, sway: 0.18, speed: 2.9, lag: 0.9, phase: 1.9, drag: 8, max: 0.75 })],
+    tail: [ink.chain(B.tail, { k: 30, c: 7, carry: 0.93, sway: 0.06, speed: 1.25, lag: 0.45, phase: 0.6, drag: 3, max: 0.7, look: 0.05 })]
   }, all = [].concat(chains.cape, chains.scarf0, chains.scarf1, chains.tail);
 
   /* Every piece is a small grid; a point remembers where it sits along each chain and how much that chain owns it. */
@@ -48,7 +41,7 @@
   /* One spare rectangle, after all the pieces, shows whichever drawing of the turning head is up. */
   var turnAt = pos.length / 2, turnIdx = idx.length, head = pieces.filter(function (P) { return P.name === 'head'; })[0];
   pos.push(0, 0, 0, 0, 0, 0, 0, 0); uv.push(0, 0, 0, 0, 0, 0, 0, 0); idx.push(turnAt, turnAt + 1, turnAt + 2, turnAt + 1, turnAt + 3, turnAt + 2);
-  chains.cape.forEach(function (c, i) { c.near = [chains.cape[i - 1], chains.cape[i + 1]].filter(Boolean); });
+  ink.weave(chains.cape);
   var rest = new Float32Array(pos), out = new Float32Array(pos);
 
   var now = 0, look = [0, 0], vel = [0, 0], aim = [0, 0], held = -9, push = [0, 0], tip = [-1e4, -1e4], rock = 0, rockV = 0, scrollV = 0, lastY = scrollY;
@@ -61,24 +54,12 @@
     scrollV *= Math.exp(-6 * h);
     var want = turnTex && (back || now - left < 0.25 || now < glance) ? 1 : 0, was = ease(round); round = clamp(round + (want ? h / 0.12 : -h / 0.12), 0, 1); var spin = (ease(round) - was) / h;
     var fx = -vel[0] * 0.75 + spin * -0.03, fy = -vel[1] * 0.3 + scrollV, gust = 0.72 + 0.28 * Math.sin(now * 0.7) + 0.25 * Math.sin(now * 0.37 + 2);
-    all.forEach(function (c) {
-      var o = c.o, up = 0;
-      for (var s = 0; s < c.n; s++) {
-        var g = (s + 1) / c.n, w = now * o.speed - s * o.lag - o.phase, wind = o.sway * gust * (0.35 + g) * (Math.sin(w) + 0.45 * Math.sin(w * 1.73 + 1)) + (o.look ? o.look * look[0] : 0);
-        var e = c.ang[s] + c.a[s], q = c.q[s + 1], near = Math.exp(-(Math.pow(q[0] - tip[0], 2) + Math.pow(q[1] - tip[1], 2)) / 45000), px = fx + push[0] * near, py = fy + push[1] * near;
-        /* neighbouring folds hold on to each other, so the cloth never bunches up */
-        var tug = 0; if (c.near) { c.near.forEach(function (d) { tug += d.a[s] - c.a[s]; }); tug *= 60; }
-        c.v[s] += (tug + o.k * (up * o.carry + wind * 0.55 - c.a[s]) + o.drag * g * 3 * clamp(Math.cos(e) * py - Math.sin(e) * px, -2.5, 2.5) - o.c * c.v[s]) * h;
-        c.a[s] = clamp(c.a[s] + c.v[s] * h, -o.max, o.max); up = c.a[s];
-      }
-    });
+    ink.swing(all, h, now, { gust: gust, x: fx, y: fy, push: push, tip: tip, wide: 45000, hold: 60, look: look[0] });
     rockV += (-60 * rock - 6 * rockV - vel[0] * 1.2) * h; rock += rockV * h;
   }
 
   function pose() {
-    all.forEach(function (c) {
-      for (var s = 0; s < c.n; s++) { var a = c.ang[s] + c.a[s]; c.q[s + 1][0] = c.q[s][0] + Math.cos(a) * c.len[s]; c.q[s + 1][1] = c.q[s][1] + Math.sin(a) * c.len[s]; c.q[s + 1][2] = s + 1 < c.n ? (c.a[s] + c.a[s + 1]) / 2 : c.a[s]; }
-    });
+    ink.hang(all);
     /* Solid parts only turn and move, never bend: the whole cat tips about its feet, the head tips about the neck. */
     var lx = look[0], ly = look[1], lean = lx * 0.115, cl = Math.cos(lean), sl = Math.sin(lean), turn = lx * 0.12, ct = Math.cos(turn), st = Math.sin(turn), mid = B.sword[1], cr = Math.cos(rock * 0.35), sr = Math.sin(rock * 0.35), breath = Math.sin(now * 2) * 3,
       wrap = turn * 0.45, cw = Math.cos(wrap), sw = Math.sin(wrap), sink = (7 + 9 * Math.abs(lx) + 4 * ly) * (1 - 0.8 * ease(round)); /* the chin stays tucked into the scarf, deeper the more the head tips */
