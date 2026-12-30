@@ -15,12 +15,15 @@
 }
 @media (prefers-reduced-motion: reduce) { .legend svg { transition: none; } .legend.on svg, .legend a[aria-current] .word { animation: none; } }
 @media print { .legend { display: none; } }
-/* The cat on its cliff, in the lower left corner beside the text, where there is room for it. It arrives with the page and then stays put. */
+/* The cat on its cliff, in the lower left corner beside the text, where there is room for it. It pops up once the opening screen is out of sight, and ducks away when that comes back. */
 .perch { display: none; }
 @media (min-width: 76rem) and (min-height: 40rem) {
-  .perch { --h: min(86vh - 15rem, (50vw - 23.5rem) * 1.52, 36rem); display: block; position: absolute; top: calc(100vh - var(--h)); bottom: 0; right: calc(50% + 23.5rem); width: calc(var(--h) * 1270 / 950); pointer-events: none; }
-  .sit { position: sticky; top: calc(100vh - var(--h)); height: var(--h); opacity: 0; transition: opacity 0.6s; }
-  .sit.in { opacity: 1; }
+  .perch { --h: min(86vh - 12.7rem, (50vw - 24.4rem) * 1.305, 52rem); display: block; position: absolute; top: calc(100vh - var(--h)); bottom: 0; right: calc(50% + 23.8rem); width: calc(var(--h) * 1585 / 1280); pointer-events: none; }
+  .sit { position: sticky; top: calc(100vh - var(--h)); height: var(--h); overflow: hidden; overflow: clip; }
+  .sit img, .sit canvas { transform: translateY(103%); visibility: hidden; transition: transform 0.22s cubic-bezier(0.5, 0, 0.9, 0.4), visibility 0s 0.22s; } /* below the edge of the window while the opening is in sight */
+  .sit.in img, .sit.in canvas { transform: none; visibility: visible; transition: transform 0.46s cubic-bezier(0.12, 0.85, 0.25, 1), visibility 0s; } /* and up it pops, the cliff a moment ahead of the cat */
+  .sit.in canvas { transition-delay: 0.07s; }
   .sit img, .sit canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 }
+@media (prefers-reduced-motion: reduce) { .sit img, .sit canvas { transition: none !important; } }
 @media print { .perch { display: none; } }
