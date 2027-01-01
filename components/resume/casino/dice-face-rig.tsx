@@ -2,7 +2,6 @@
 
 /** One die face, square on, so the pip layout can be counted rather than judged. */
 import { Canvas } from '@react-three/fiber'
-import * as THREE from 'three'
 import { WebGPURenderer } from 'three/webgpu'
 import Die from './dice'
 

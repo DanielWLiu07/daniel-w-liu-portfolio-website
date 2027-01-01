@@ -15,7 +15,7 @@
  */
 import { useState } from 'react';
 
-import { HONK_DEFAULTS, type HonkTuning } from './honk-lines';
+import type { HonkTuning } from './honk-lines';
 
 function Row({
   label,

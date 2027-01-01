@@ -8,8 +8,7 @@ export function extractGlowColor(gradient: string): THREE.Color {
   return new THREE.Color(1, 1, 1)
 }
 
-export function getPlaneWidth(camera: THREE.PerspectiveCamera, containerWidth: number, containerHeight: number, cardWidth: number, gap: number) {
-  const width = cardWidth + gap / 100
+export function getPlaneWidth(camera: THREE.PerspectiveCamera, containerWidth: number, containerHeight: number) {
   const vFov = (camera.fov * Math.PI) / 180
   const height = 2 * Math.tan(vFov / 2) * camera.position.z
   const aspect = containerWidth / containerHeight

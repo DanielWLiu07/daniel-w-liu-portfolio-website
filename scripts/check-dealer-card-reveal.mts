@@ -131,7 +131,7 @@ assert.ok(snapStep<.40,'Fast finger release stays continuous without a one-frame
 assert.ok(bend<90*Math.PI/180,'The tighter thumb pinch stays below a right-angle fold at every joint')
 // Before loading, the empty hand must not assume its future thumb/index pinch.
 body.reset();body.shuffle.apply(0,1,0,true)
-const relaxedThumb=root.getObjectByName('LeftThumb1')!.quaternion.clone(),low=root.getObjectByName('LeftHand')!.getWorldPosition(new Vector3())
+const relaxedThumb=root.getObjectByName('LeftThumb1')!.quaternion.clone()
 body.reset();body.shuffle.apply(0,1,Infinity,true)
 assert.ok(relaxedThumb.normalize().angleTo(root.getObjectByName('LeftThumb1')!.quaternion.clone().normalize())>.25,'Empty-hand thumb differs from the card pinch')
 // The windup is a continuous oval at chest height, not a low pause followed

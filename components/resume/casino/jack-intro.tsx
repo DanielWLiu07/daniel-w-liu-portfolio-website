@@ -17,7 +17,7 @@ import { MeshBasicNodeMaterial } from 'three/webgpu'
 import { modalTransform, type ModalGesture } from 'blender-to-threejs'
 import { cardShape, planarUV } from './playing-cards'
 import { loadRansomFaces, ransomPick, ransomScrap, rnd } from './ransom'
-import { beatHold, beatTime, camLift, getLetter, getTune, JACK_FONTS, popUndo, pushUndo, setLetter, setTune, takeRecentre, TUNE_DEFAULTS, TUNE_RANGES, undoTune, useTune, type Tune } from './tune'
+import { beatHold, beatTime, camLift, getLetter, getTune, popUndo, pushUndo, setLetter, setTune, takeRecentre, TUNE_DEFAULTS, TUNE_RANGES, undoTune, useTune, type Tune } from './tune'
 import { isJackEditor, subscribeJackClock } from './jack-editor-clock'
 import { JACK_PARTS, jackSceneEditor, registerJackPart } from './jack-scene-editor'
 import { PaperFlight } from './paper-flight'
@@ -38,11 +38,6 @@ import { JACK_FAN, JACK_CARRIERS, JACK_GRID, JACK_GRID_CENTRES, jackTileAt, jack
  * Fredericka is the default because it is an inked wood-type serif: it is what a court card and a saloon
  * bill are both set in, and its texture survives the paint pass rather than fighting it. ?jf= swaps it.
  */
-/** the family for a stored index, clamped so a stale saved value cannot break the build */
-function faceOf(i: number): string {
-  return (JACK_FONTS[Math.max(0, Math.min(JACK_FONTS.length - 1, Math.round(i)))] ?? JACK_FONTS[0]).key
-}
-
 /** seconds from the armed clock. The four hits are 0.4 apart; the card lands a beat before the ink. */
 export const JACK_BEATS = {
   cardIn: 0.55,
@@ -64,12 +59,6 @@ export const JACK_END = 3.03
  * is the one card that stops.
  */
 const SNAKE = { at: 0.10, dur: 0.8, gap: 0, count: JACK_GRID.columns * JACK_GRID.rows, w: JACK_GRID.width }
-
-const PAPER = '#f6f2e6'
-const INK = '#121212'
-const RED = '#b8181c'
-const GREEN = '#6cf59a'
-const CREAM = '#e9dfc6'
 
 /**
  * How far in front of the camera the lockup hangs.
@@ -94,160 +83,6 @@ const CREAM = '#e9dfc6'
  * wants to be long.
  */
 const DIST = 17
-
-/**
- * One word, drawn to canvas.
- *
- * Tight-fitted to the glyphs rather than to a fixed box, so `size` means the height of the LETTERS and two
- * words at the same size actually match. Tracking is applied per character, because canvas has no
- * letter-spacing.
- *
- * THE INK IS EXTRACTED, NOT FILLED, and that is not optional for the face this uses. KatieRoze is a colour
- * font and largely semi-transparent, so a plain fillText comes out as a ghost: the first cut of "of" was
- * set in it and rendered as literally nothing on screen. The glyphs are drawn, their silhouette kept as a
- * mask, the colour laid in through source-in, and the finished art drawn over ITSELF twice to compound the
- * alpha (a' = 1 - (1 - a)^3). That is exactly what resume-word.tsx does for the ALWAYS BET ON arcs, which
- * is the point: the title card and the table's own lettering are now the same ink out of the same pipe.
- *
- * `weight` dilates the glyph by stamping it around a ring, because a script face at this size is hairline
- * otherwise. Zero for the display faces behind ?jf, which are heavy already.
- */
-function wordCanvas(text: string, o: { family: string; colour: string; track?: number; weight?: number; halo?: number; haloColour?: string }) {
-  const S = 190
-  const font = `${S}px '${o.family}', Georgia, 'Times New Roman', serif`
-  const probe = document.createElement('canvas').getContext('2d')!
-  probe.font = font
-  const track = (o.track ?? 0) * S
-  const adv = [...text].map((ch) => probe.measureText(ch).width)
-  const w = adv.reduce((a, b) => a + b, 0) + track * (text.length - 1)
-  const m = probe.measureText(text)
-  const asc = m.actualBoundingBoxAscent || S * 0.72
-  const desc = m.actualBoundingBoxDescent || S * 0.22
-  /**
-   * The face's CAP HEIGHT, which is what `size` means.
-   *
-   * It used to mean the height of this word's own bounding box, and that is not a property of the size at
-   * all - it is a property of the face and of which letters happen to be in the word. KatieRoze spends most
-   * of its box on ascenders and descenders and Fredericka does not, so swapping one for the other at the
-   * same number doubled the lettering and threw the lockup off the frame. Measured off an H, the number
-   * means the same thing in every face, and a font can be changed without re-dialling three sliders.
-   */
-  const cap = probe.measureText('H').actualBoundingBoxAscent || S * 0.7
-  const weight = o.weight ?? 0
-  const halo = o.halo ?? 0
-  /**
-   * The horizontal INK overhang, which the advance widths do not contain.
-   *
-   * `measureText(ch).width` is the ADVANCE - how far the pen travels - and a wood-type serif's ink is
-   * routinely wider than that. The T of TRADES carries its left serif back PAST the pen origin, so laid
-   * at bx = pad it began left of the canvas and the upstroke was sliced clean off at the texture edge.
-   * The vertical case was always right, because asc/desc are actualBoundingBox values and those are real
-   * ink; the same measurement was simply never taken across. Read per glyph at its laid position, so
-   * tracking and any middle letter that overhangs are covered too, not just the first and last.
-   *
-   * Padded SYMMETRICALLY, by the worse of the two sides, on purpose: the quad is sized from aspect =
-   * W / H and centred, so asymmetric padding would move the ink off the quad's centre and shift every
-   * word by a few pixels. Every baked jk*X stays exactly where it was dialled.
-   */
-  let ovL = 0
-  let ovR = 0
-  {
-    let px = 0
-    for (let i = 0; i < text.length; i++) {
-      const gm = probe.measureText(text[i])
-      ovL = Math.max(ovL, (gm.actualBoundingBoxLeft ?? 0) - px)
-      ovR = Math.max(ovR, px + (gm.actualBoundingBoxRight ?? adv[i]) - w)
-      px += adv[i] + track
-    }
-  }
-  const over = Math.ceil(Math.max(0, ovL, ovR))
-  const padV = Math.ceil(S * 0.16) + halo + weight * 2
-  const padH = padV + over
-  const W = Math.max(2, Math.ceil(w) + padH * 2)
-  const H = Math.max(2, Math.ceil(asc + desc) + padV * 2)
-  const bx = padH
-  const by = padV + asc
-
-  const lay = (x: CanvasRenderingContext2D, dx: number, dy: number) => {
-    let px = bx + dx
-    for (let i = 0; i < text.length; i++) {
-      x.fillText(text[i], px, by + dy)
-      px += adv[i] + track
-    }
-  }
-
-  // 1. the silhouette, dilated by a ring of taps
-  const ink = document.createElement('canvas')
-  ink.width = W
-  ink.height = H
-  const ix = ink.getContext('2d')!
-  ix.font = font
-  ix.textBaseline = 'alphabetic'
-  const taps: [number, number][] = [[0, 0]]
-  if (weight > 0) {
-    const ring = weight <= 2 ? 4 : 12
-    for (let k = 0; k < ring; k++) taps.push([Math.cos((k / ring) * Math.PI * 2) * weight, Math.sin((k / ring) * Math.PI * 2) * weight])
-  }
-  for (const [dx, dy] of taps) lay(ix, dx, dy)
-
-  // 2. that silhouette, kept
-  const mask = document.createElement('canvas')
-  mask.width = W
-  mask.height = H
-  mask.getContext('2d')!.drawImage(ink, 0, 0)
-
-  // 3. the colour, laid in through the silhouette, with the face's own texture multiplied back over it
-  ix.globalCompositeOperation = 'source-in'
-  ix.fillStyle = o.colour
-  ix.fillRect(0, 0, W, H)
-  ix.globalCompositeOperation = 'multiply'
-  ix.globalAlpha = 0.15
-  ix.drawImage(mask, 0, 0)
-  ix.globalAlpha = 1
-  ix.globalCompositeOperation = 'destination-in'
-  ix.drawImage(mask, 0, 0)
-  ix.globalCompositeOperation = 'source-over'
-
-  // 4. compounded, because the face is largely semi-transparent and on a dark room that reads as dim ink
-  const solid = document.createElement('canvas')
-  solid.width = W
-  solid.height = H
-  solid.getContext('2d')!.drawImage(ink, 0, 0)
-  ix.drawImage(solid, 0, 0)
-  ix.drawImage(solid, 0, 0)
-
-  // 5. a halo behind it, off the MASK rather than off strokeText, which a colour font does not answer
-  const art = document.createElement('canvas')
-  art.width = W
-  art.height = H
-  const ax = art.getContext('2d')!
-  if (halo > 0) {
-    const h = document.createElement('canvas')
-    h.width = W
-    h.height = H
-    const hx = h.getContext('2d')!
-    const ring = 16
-    for (let k = 0; k < ring; k++) {
-      hx.drawImage(mask, Math.cos((k / ring) * Math.PI * 2) * halo, Math.sin((k / ring) * Math.PI * 2) * halo)
-    }
-    hx.globalCompositeOperation = 'source-in'
-    // it has to CONTRAST with the ink, which is the whole job. Cream ink under a paper halo is cream on
-    // cream: "of" came out as a soft blob with no letters in it until this was a parameter.
-    hx.fillStyle = o.haloColour ?? '#f6f2e6'
-    hx.fillRect(0, 0, W, H)
-    ax.globalAlpha = 0.72
-    ax.drawImage(h, 0, 0)
-    ax.globalAlpha = 1
-  }
-  ax.drawImage(ink, 0, 0)
-
-  const tex = new THREE.CanvasTexture(art)
-  tex.colorSpace = THREE.SRGBColorSpace
-  tex.anisotropy = 4
-  tex.needsUpdate = true
-  // the plane's height is derived from the CAP height, so the padding and the descenders scale back out
-  return { tex, aspect: W / H, boxToGlyph: H / cap }
-}
 
 /**
  * Transparent lettering is a DECAL to the compositor; solid card shapes are not.
@@ -502,22 +337,6 @@ function ransomWord(text: string, seed: number, w: number, forced: number, initi
   for (const o of out) o.x -= cursor / 2
   return { letters: out, width: cursor, entry: makeEntry(seed, w) }
 }
-
-/** a billboarded plane carrying one canvas, sized by glyph height */
-function wordMesh(text: string, size: number, o: Parameters<typeof wordCanvas>[1]) {
-  const { tex, aspect, boxToGlyph } = wordCanvas(text, o)
-  const h = size * boxToGlyph
-  const mat = new MeshBasicNodeMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, toneMapped: false, fog: false })
-  const mesh = asDecal(new THREE.Mesh(new THREE.PlaneGeometry(h * aspect, h), mat))
-  return { mesh, mat }
-}
-
-const smooth = (t: number) => {
-  const x = Math.min(1, Math.max(0, t))
-  return x * x * x * (x * (x * 6 - 15) + 10)
-}
-const cl = (x: number) => Math.min(1, Math.max(0, x))
-
 
 export default function JackIntro({
   armed,

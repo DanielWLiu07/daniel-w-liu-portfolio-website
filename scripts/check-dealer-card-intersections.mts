@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {readFileSync,writeFileSync} from 'node:fs'
-import {Group,Matrix4,Texture,Vector3,type SkinnedMesh} from 'three'
+import {Group,Texture,Vector3,type SkinnedMesh} from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {DealerBodyRig} from '../components/resume/casino/dealer-idle'
 import {poseDealerAtTable} from '../components/resume/casino/dealer-pose'

@@ -371,7 +371,7 @@ export default function FolderLeaf({ face, mount, active, onHover, onClose }: { 
           // not a QR.
           name={`folder-${it.key}`}
           userData={it.kind === 'qr' ? { compOverlay: true } : { compNoPosition: true }}
-          onPointerOver={(e) => {
+          onPointerOver={() => {
             if (!active) return
             // not stopped: the folder underneath has its own hover, and swallowing it here left the
             // spread dead while the pointer was on any of its own furniture

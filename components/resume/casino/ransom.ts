@@ -10,7 +10,6 @@ import { loadCasinoFont as loadSharedFont } from './font-loader'
  * flat cut-outs flowed into words) and the table's own arcs (resume-word, letters on a curve revealed by a
  * brush wipe). They share the faces, the stocks and the rule about capitals; they share nothing else.
  */
-import * as THREE from 'three'
 import { JACK_FONTS } from './tune'
 
 /**

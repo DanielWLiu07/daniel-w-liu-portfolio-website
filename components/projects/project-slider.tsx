@@ -195,7 +195,6 @@ export default function ProjectSlider({ isPaused, onProjectClick, onPauseChange,
     crossfadeProgressRef.current = 0
   }
 
-  /* eslint-disable react-hooks/set-state-in-effect */
   useLayoutEffect(() => {
     const prevProject = prevExpandedProjectRef.current
     prevExpandedProjectRef.current = expandedProject
@@ -235,7 +234,6 @@ export default function ProjectSlider({ isPaused, onProjectClick, onPauseChange,
 
     setCurrentImageIndex(0)
   }, [expandedProject])
-  /* eslint-enable react-hooks/set-state-in-effect */
 
   const updateDotColors = (activeIndex: number) => {
     dotMeshesRef.current.forEach((dot, index) => {
@@ -346,7 +344,7 @@ export default function ProjectSlider({ isPaused, onProjectClick, onPauseChange,
     container.appendChild(renderer.domElement)
 
     const cardWidth = sceneOptions.cardWidth + sceneOptions.gap / 100
-    const planeSpace = getPlaneWidth(camera, container.clientWidth, container.clientHeight, sceneOptions.cardWidth, sceneOptions.gap) * cardWidth
+    const planeSpace = getPlaneWidth(camera, container.clientWidth, container.clientHeight) * cardWidth
     const visibleCards = Math.ceil(container.clientWidth / planeSpace)
     const totalCards = visibleCards + projects.length * 4
     const initialOffset = Math.ceil(totalCards / 2)
