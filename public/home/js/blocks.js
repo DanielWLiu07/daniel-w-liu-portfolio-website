@@ -98,12 +98,15 @@
   }
   function clear() {
     if (chosen) shut(true); grid.classList.remove('blocks', 'moving'); grid.querySelectorAll('.side, .ground').forEach(function (e) { e.remove(); });
-    knocks = []; blocks.forEach(function (b) { b.el.style.cssText = b.img.style.cssText = ''; b.el.classList.remove('small'); }); blocks = []; by = {}; width = 0; if (belt) belt.remove(); belt = null; grid.style.height = '';
+    knocks = []; blocks.forEach(function (b) { b.el.style.cssText = b.img.style.cssText = ''; b.el.classList.remove('small'); }); blocks = []; by = {}; width = 0; if (belt) belt.remove(); belt = null; grid.style.height = ''; room.set = 0;
   }
   /* Where everything belongs, with one block chosen or none. On the way down to the chosen one, every other part gives up what it can. */
   /* On a long page the stairs appear where the visitor is looking, not back at the top. */
   function lower(tall) { if (TALL - tall < 400) return 0; return down == null ? (down = Math.max(0, Math.min(TALL - tall, 60 - grid.getBoundingClientRect().top))) : Math.min(down, TALL - tall); }
   var down = null, belt;
+  /* The section is as tall as the blocks in it, so that what follows keeps its distance when one is open. */
+  var room = { at: 0, to: 0, v: 0, set: 0 };
+  function stretch() { var h = Math.round(room.at); if (h !== room.set) { room.set = h; grid.style.height = h + 'px'; } }
   /* Two small arrows under the steps, when there are more of them than fit. */
   function ride(y, all, n) {
     if (belt) belt.style.display = all > n ? '' : 'none'; if (all <= n) return;
@@ -139,6 +142,7 @@
       var sum = parts.reduce(function (n, p) { return n + p[0]; }, 0), size = parts.map(function (p) { return room * p[0] / sum; });
       parts.forEach(function (p, i) { if (node.across) { place(p[1], x, y, size[i], h); x += size[i]; } else { place(p[1], x, y, w, size[i]); y += size[i]; } });
     })(FIT, M, M, W - M, TALL);
+    room.to = end + 128 - M;
     var near = [];
     blocks.forEach(function (b) {
       var t = b.to; b.near = []; b.below = []; b.nexts = [];
@@ -196,7 +200,7 @@
   }
   var EDGE = [150, 17.5], STIFF = { x: EDGE, y: EDGE, w: EDGE, h: EDGE, open: EDGE, fx: EDGE, fy: EDGE, e: EDGE, s: EDGE, z: [260, 19] }; /* heavy things with a little give: they run slightly past and settle back */
   function draw() { blocks.forEach(put); shadows(); }
-  function land() { blocks.forEach(function (b) { for (var q in STIFF) { b.at[q] = b.to[q]; b.v[q] = 0; } }); draw(); }
+  function land() { blocks.forEach(function (b) { for (var q in STIFF) { b.at[q] = b.to[q]; b.v[q] = 0; } }); room.at = room.to; room.v = 0; stretch(); draw(); }
   function step(t) {
     var h = Math.min(0.032, (t - last) / 1000 || 0.016) / 4, busy = false; last = t;
     for (var n = 0; n < 4; n++) { eye.u += (90 * (eye.ax - eye.x) - 19 * eye.u) * h; eye.x += eye.u * h; eye.v += (90 * (eye.ay - eye.y) - 19 * eye.v) * h; eye.y += eye.v * h; }
@@ -207,6 +211,11 @@
       for (var k = 0; k < 4; k++) { b.v[q] += (STIFF[q][0] * (a - b.at[q]) - STIFF[q][1] * b.v[q]) * h; b.at[q] += b.v[q] * h; }
       if (Math.abs(a - b.at[q]) < 0.08 && Math.abs(b.v[q]) < 1) { b.at[q] = a; b.v[q] = 0; } else busy = true;
     } });
+    if (room.at !== room.to) {
+      for (var i = 0; i < 4; i++) { room.v += (75 * (room.to - room.at) - 17.4 * room.v) * h; room.at += room.v * h; }
+      if (Math.abs(room.to - room.at) < 0.5 && Math.abs(room.v) < 4) { room.at = room.to; room.v = 0; } else busy = true;
+      stretch();
+    }
     draw(); running = busy ? requestAnimationFrame(step) : 0; if (!running) grid.classList.remove('moving');
   }
   function wake() { if (!width) return; if (still.matches) return land(); if (!running) { grid.classList.add('moving'); last = performance.now(); running = requestAnimationFrame(step); } }
@@ -222,7 +231,7 @@
   function name(key) { return by[key].el.querySelector('.what').textContent.trim(); }
   function story(b) {
     var a = ABOUT[b.key] || { is: b.el.querySelector('.desc').textContent, more: [] }, p = el('div', 'paper'), h = el('h3', '', name(b.key)); h.tabIndex = -1; p.append(h, el('p', 'is', a.is)); if (a.big) p.append(el('p', 'big', a.big), el('p', 'of', a.of));
-    var ul = el('ul'); a.more.forEach(function (t) { var li = el('li', '', t); li.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 26 16" aria-hidden="true"><path d="M0 9L7 5L16 4L26 6L17 9L8 12L2 12Z"/></svg>'); ul.append(li); });
+    var ul = el('ul'); a.more.forEach(function (t, i) { var li = el('li', '', t); li.insertAdjacentHTML('afterbegin', '<svg aria-hidden="true"><use href="#star-' + (i % 4 + 1) + '"/></svg>'); ul.append(li); });
     var go = el('p', 'go'); b.el.querySelectorAll('.meta a').forEach(function (l) { l = l.cloneNode(true); l.target = '_blank'; l.rel = 'noopener'; if (l.textContent === 'Site') l.lastChild.data = 'Visit site'; go.append(l); });
     var x = el('button', 'shut'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 3L4 0L10 7L17 1L19 3L13 10L20 17L17 20L10 13L3 19L0 17L7 10Z"/></svg>'; x.onclick = function () { shut(); };
     p.append(ul, el('p', 'made', a.made || ''), go, x); return p;
@@ -266,7 +275,7 @@
 
   function fit() {
     if (!wide.matches) { if (width) clear(); return; }
-    if (grid.clientWidth === width) return; if (!width) build(); width = grid.clientWidth; grid.style.height = TALL + 128 + 'px'; var c = chosen; chosen = null; plan(); if (c) { chosen = c; plan(); } land(); /* the picture sizes come from the blocks at rest */
+    if (grid.clientWidth === width) return; if (!width) build(); width = grid.clientWidth; var c = chosen; chosen = null; plan(); if (c) { chosen = c; plan(); } land(); /* the picture sizes come from the blocks at rest */
   }
   fit(); new ResizeObserver(fit).observe(grid);
   /* They stand up out of the paper the first time they come into sight. */
