@@ -764,7 +764,7 @@ export default function ResumeFolder({
     const v = new URLSearchParams(window.location.search).get('fopen')
     return v === null ? null : Math.min(1, Math.max(0, Number(v)))
   })()
-  useFrame(({ camera, pointer, clock }, dt) => {
+  useFrame(({ camera, pointer }, dt) => {
     const d = Math.min(dt, 0.05)
     const dur = openState.current ? FOLDER_TIME.open : FOLDER_TIME.shut
     openLin.current = Math.min(1, Math.max(0, openLin.current + (openState.current ? d / dur : -d / dur)))
@@ -986,7 +986,6 @@ export default function ResumeFolder({
         // fit BOTH extents: local x runs across the screen, local z up it
         const dist = Math.max(ls.z / 2 / half, armX / 2 / (half * cam.aspect)) * tn.fldFit * (1 - 0.035 * h.amt)
         p.dist = dist
-        const t = clock.elapsedTime
         p.tgt.copy(cam.position).addScaledVector(p.fwd, dist)
         // a slow breath and a drift after the pointer, so a held document is not a frozen one
         // fldUp and fldSide are read as the SCREEN's up and right: p.up is screen up, and p.x is screen LEFT
@@ -1038,7 +1037,6 @@ export default function ResumeFolder({
         g.updateWorldMatrix(true, false)
         const lb = p.bounds.box
         const lc = p.lc
-        const t = clock.elapsedTime
         let x0 = 1, y0 = 1, x1 = -1, y1 = -1
         for (let i = 0; i < 8; i++) {
           p.ndc.set(i & 1 ? lb.max.x : lb.min.x, i & 2 ? lb.max.y : lb.min.y, i & 4 ? lb.max.z : lb.min.z)

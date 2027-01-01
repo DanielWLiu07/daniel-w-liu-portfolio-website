@@ -225,13 +225,11 @@ function Ship({
   lineArt,
   lineWidth,
   nudge,
-  crease,
 }: {
   material: THREE.Material
   lineArt: boolean
   lineWidth: number
   nudge: number
-  crease: number
 }) {
   const world = useSpaceshipWorld()
   const parts = useMemo(() => {
@@ -549,7 +547,7 @@ export default function HisScene({
               <planeGeometry args={[10, 10]} />
             </mesh>
           ) : (
-            <Ship material={material} lineArt={lineArt} lineWidth={lineWidth} nudge={nudge} crease={crease} />
+            <Ship material={material} lineArt={lineArt} lineWidth={lineWidth} nudge={nudge} />
           )}
         </Canvas>
       </div>

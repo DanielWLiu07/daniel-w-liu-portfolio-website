@@ -149,25 +149,6 @@ export interface CardPose {
 }
 
 /**
- * CLEARANCE: the rule that makes tilting safe.
- *
- * A flat card occupies one thickness. A card tilted by theta reaches
- * (length / 2) * sin(theta) below its own centre, which for any visible tilt is
- * tens of times a card's thickness: tilt a card in a stack and its corner goes
- * straight through its neighbours. So the tilt is not a free parameter, it is a
- * FUNCTION of how far the card is above the one below it.
- *
- * Given a vertical gap g, the largest safe tilt is asin((g - thickness) / (L/2)),
- * and a card sitting on the stack gets a tilt of exactly zero.
- */
-function safeTilt(gap: number, length: number, thickness: number, max: number): number {
-  const reach = Math.max(0, gap - thickness)
-  const half = length / 2
-  if (reach >= half) return max
-  return Math.min(max, Math.asin(reach / half))
-}
-
-/**
  * The bridge's arch amplitude, derived rather than dialled.
  *
  * The arch adds A * sin(pi * u) to a deck whose cards are `thickness` apart, so
@@ -182,7 +163,6 @@ function archAmplitude(o: Required<ShuffleOptions>, spacingMul: number): number 
 
 /** how much looser the deck rides while it is bridged; the arch is paid for out of this */
 const BRIDGE_SPACING = 3.2
-const MAX_TILT = 0.34
 
 export function pose(i: number, t: number, o: Required<ShuffleOptions>, merge: Int32Array): CardPose {
   const n = o.count

@@ -22,7 +22,7 @@ export function createChipController(table: () => { radius: number; chord: numbe
       return () => { reset(); piles.delete(pile) }
     },
     impact(point: Vector3, reach: number, direction: Vector3, target?: Object3D) {
-      if (physics) { refreshTable?.(); target ? physics.kick(order.flatMap(p => p.meshes).indexOf(target), direction, 1, point) : physics.impact(point, reach, direction); return }
+      if (physics) { refreshTable?.(); if (target) physics.kick(order.flatMap(p => p.meshes).indexOf(target), direction, 1, point); else physics.impact(point, reach, direction); return }
       pending.push({ point: point.clone(), reach, direction: direction.clone(), target })
       if (loading) return
       loading = true

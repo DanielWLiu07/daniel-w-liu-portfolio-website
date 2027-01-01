@@ -2,6 +2,7 @@
 
 import { usePerformanceMode } from '@/contexts/performance-mode-context'
 import { useTransitionState } from '@/components/ui/page-transition'
+import { LANDING_2026 } from '@/lib/editions'
 import { InkMaskSvg } from '@/components/landing'
 import { InkMaskSvg as LoadingRevealSvg } from '@/components/ui/page-transition/ink-mask-svg'
 import { REVEAL_DURATION } from '@/components/ui/page-transition/constants'
@@ -223,7 +224,7 @@ export function ModeSelector() {
       if (containerRef.current) {
         containerRef.current.style.zIndex = '0'
       }
-      navigateWithTransition('/', () => {
+      navigateWithTransition(LANDING_2026, () => {
         setMode(selectedMode)
       })
     }, EXIT_DURATION + 50)

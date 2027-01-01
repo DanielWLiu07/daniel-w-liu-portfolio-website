@@ -329,7 +329,7 @@ function Chip({ at, i, t, y, geo, chipH, fx, tableMesh }: { at: Placed; i: numbe
   return <group ref={arrival} visible={!fx}><ChipStack at={{ ...at, x: put.x, z: put.z, spin: put.r }} size={t.ttChipS * put.s} geo={geo} chipH={chipH} drag={drag} kickRef={kickRef} fx={fx} tableMesh={tableMesh} /></group>
 }
 
-function OneDie({ at, i, t, y, fx, tableMesh }: { at: Placed; i: number; t: ReturnType<typeof useTune>; y: number; fx?: MutableRefObject<ImpactFx>; tableMesh?: THREE.Mesh | null }) {
+function OneDie({ at, i, t, y, fx }: { at: Placed; i: number; t: ReturnType<typeof useTune>; y: number; fx?: MutableRefObject<ImpactFx> }) {
   const key = `die:${i}`
   const base: PropTweak = PROP_LAYOUT[key] ?? { x: at.x, z: at.z, s: 1, r: at.spin }
   const put = getProp(key) ?? base
@@ -444,7 +444,7 @@ export default function TitleProps({ y, fx, tableMesh }: { y: number; fx?: Mutab
         <Chip key={`c${i}`} at={c} i={i} t={t} y={y} geo={cyl} chipH={chipH} fx={fx} tableMesh={tableMesh} />
       ))}
       {dice.map((d, i) => (
-        <OneDie key={`d${i}`} at={d} i={i} t={t} y={y} fx={fx} tableMesh={tableMesh} />
+        <OneDie key={`d${i}`} at={d} i={i} t={t} y={y} fx={fx} />
       ))}
     </group>
     </ChipPhysics.Provider>

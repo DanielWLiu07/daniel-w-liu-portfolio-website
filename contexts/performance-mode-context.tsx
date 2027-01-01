@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
+import { LANDING_2026 } from '@/lib/editions'
 
 type PerformanceMode = 'high' | 'low' | null
 
@@ -35,7 +36,7 @@ export function PerformanceModeProvider({ children }: { children: ReactNode }) {
   // Home page always shows quality selector first
   useEffect(() => {
     const stored = getStoredMode()
-    const isHomePage = pathname === '/'
+    const isHomePage = pathname === LANDING_2026
 
     // Only restore mode for non-home pages
     // This ensures home always shows quality selector, but other pages work correctly

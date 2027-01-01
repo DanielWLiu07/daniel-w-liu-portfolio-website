@@ -165,7 +165,7 @@ export function diceMetrics(o: Required<DiceOptions>): { radius: number; spacing
  */
 export function pips(o: Required<DiceOptions>): Pip[] {
   const half = o.size / 2
-  const { radius: r, spacing: s } = diceMetrics(o)
+  const { spacing: s } = diceMetrics(o)
   const out: Pip[] = []
   for (const f of FACES) {
     // ON the face: the hollow is cut from here inward, so this is the rim's

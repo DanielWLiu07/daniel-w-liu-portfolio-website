@@ -1,0 +1,216 @@
+@property --open { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --lift { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --pull { syntax: "<length>"; inherits: true; initial-value: 0px; }
+/* The page itself: one column, everything visible without interaction. */
+:root {
+  --bg: #f7f7f5;
+  --fg: #161615;
+  --muted: #4b4b48;
+  --rule: #d6d3ca;
+  --accent: #161615;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --brush: "Caveat Brush", "Segoe Print", "Bradley Hand", cursive;
+  --pen: "Klee One", var(--sans);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; overscroll-behavior-y: none; } /* no bounce past either end */
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 600 16px/1.6 var(--pen);
+  -webkit-font-smoothing: antialiased;
+  position: relative;
+  overflow-x: hidden;
+}
+/* Watercolour paper: a faint grain over the whole page, from the About
+   page's art. */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: url(/home/paper.webp?v=c03b4ae1) 0 0 / 384px; opacity: 0.45; pointer-events: none; }
+.name { display: block; width: 18.5rem; max-width: 80%; height: auto; margin-left: -0.3rem; }
+main {
+  max-width: 38rem;
+  margin: 0 auto;
+  padding: 4.5rem 1.25rem 4rem;
+}
+h1 { font-size: 1.5rem; line-height: 1.2; font-weight: 650; letter-spacing: -0.02em; margin: 0 0 0.75rem; }
+/* The painted name is purple watercolour; print it as black ink. */
+h2 { font: 400 1.9rem/1.1 var(--brush); margin: 0 0 0.9rem; }
+section { margin-top: 3.25rem; } header + section { margin-top: 2.5rem; } /* the chart ends in small pale words, which make the space under it look larger than it is */
+[aria-labelledby="skills"] h2 { margin-bottom: 0.5rem; } .works h2 { margin-bottom: 1.2rem; } /* evens out what is seen: small labels leave space above them, pictures leave none */
+p { margin: 0; }
+ol, ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; }
+a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: color 0.15s, text-decoration-color 0.15s;
+}
+a:hover { color: var(--accent); text-decoration-color: currentColor; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+.intro { max-width: none; gap: 0.2rem; }
+.intro li { display: flex; width: fit-content; } .intro span { text-wrap: balance; } /* no lone last word on phones */
+.intro svg { flex: none; width: 0.85rem; height: 0.85rem; margin: 0.36rem 0.65rem 0 0.1rem; fill: var(--fg); overflow: visible; } /* a brushed star, painted a little differently on each line */
+.intro .tag { white-space: nowrap; } .intro .tag svg { width: 1.1rem; height: 1.1rem; margin: 0 0.3rem 0 0.05rem; vertical-align: -0.18rem; } .intro .tag.long svg { width: 1.45rem; } .intro .tag.swoosh svg { width: 1.75rem; } .intro .tag.badge svg { width: 1.45rem; height: 1.45rem; vertical-align: -0.35rem; margin-top: -0.3rem; margin-bottom: -0.1rem; } .intro .tag.suits svg { width: 1.1rem; height: 1.1rem; vertical-align: -0.2rem; margin: 0 0 0 0.12rem; } .intro .tag.suits svg:first-child { margin-left: 0.5rem; }
+.intro .tag.after svg { width: 1.7rem; height: 1.7rem; vertical-align: -0.42rem; margin: -0.45rem 0.14rem -0.15rem 0.35rem; } /* small logos ahead of the names */
+@media (min-width: 54rem) { .intro span { white-space: nowrap; } }
+.links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: 1.25rem; }
+/* The GitHub year: a dab of ink a day, darker for the busy ones. The height is held open until they are drawn. */
+.year { display: block; margin-top: 1.25rem; text-decoration: none; font-size: 0.8rem; line-height: 1.5; color: var(--muted); }
+.year-plot { display: block; aspect-ratio: 568 / 90; }
+.year svg { display: block; overflow: visible; } .year text { font-size: 10.5px; fill: currentColor; }
+.year path { fill: #161615; } .year .l0 { opacity: 0.1; } .year .l1 { opacity: 0.24; } .year .l2 { opacity: 0.46; } .year .l3 { opacity: 0.7; } .year .l4 { opacity: 0.96; }
+.year-plot path:hover { opacity: 1; stroke: #161615; stroke-width: 1.5; }
+.year-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; margin-top: 0.35rem; padding-left: 30px; }
+.year-key { display: inline-flex; align-items: center; gap: 0.35rem; }
+.links a, .meta a { display: inline-flex; align-items: center; }
+/* Icons take the text colour, so they change with it on hover. */
+.ink, svg.logo { overflow: visible; }
+.ink { flex: none; width: 1.15em; height: 1.15em; margin-right: 0.35em; fill: currentColor; transition: transform 0.15s; }
+.links .ink { width: 1.8rem; height: 1.8rem; margin-right: 0.45rem; }
+a:hover .ink { transform: scale(1.1); }
+@media (prefers-reduced-motion: reduce) { .ink { transition: none; } a:hover .ink { transform: none; } }
+/* Each entry leads with what it is and ends the line with when. Company logos
+   hang in the left margin so every line of text shares one edge. */
+.item { position: relative; }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.6rem; }
+.what { font: 400 1.28rem/1.25 var(--brush); }
+/* Brush lettering is worn like the name: gaps along each stroke, fading ink. Every word has its own patch of wear in one sheet (--at, in em), in the paper's colour, laid over the ink and seen only through the letters. Made by hero-layout/ink/word_wear.py; new or changed words need a new sheet. */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .worn { padding: 0 0.1em; margin: 0 -0.1em; background: linear-gradient(var(--calm, transparent) 0 0), url(/home/word-wear.webp?v=0c457937) var(--at) / 17.5em auto no-repeat, currentColor; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .what .worn { --calm: rgb(22 22 21 / 0.2); } /* small lettering is worn a little less, to stay easy to read */
+  .legend .worn { line-height: 1.26; }
+  ::selection { -webkit-text-fill-color: currentColor; }
+}
+@media print { .worn { background: none; -webkit-text-fill-color: currentColor; } }
+@media (forced-colors: active) { .worn { background: none; -webkit-text-fill-color: currentColor; } }
+.org, .role { color: var(--muted); }
+.role { white-space: nowrap; }
+.when { margin-left: auto; font-size: 0.8rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.logo { position: absolute; left: -2.9rem; top: 0.1rem; width: 2rem; height: 2rem; object-fit: contain; }
+svg.logo { fill: var(--fg); }
+.wide { left: -3.8rem; width: 2.9rem; }
+.longer { left: -5.3rem; width: 4.4rem; }
+@media (max-width: 54rem) { .longer { left: -4.5rem; width: 3.7rem; } }
+.desc { margin-top: 0.15rem; text-wrap: pretty; } /* no lone last word */
+/* Projects: the first one large, the others side by side under it. On a phone, one under another. */
+.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 1.5rem; }
+.lead { grid-column: 1 / -1; }
+.card { display: flex; flex-direction: column; }
+.shot { display: block; position: relative; margin-bottom: 0.6rem; border-radius: 6px; overflow: hidden; background: var(--rule); }
+/* A hairline inside the edge so pale pictures don't bleed into the paper. */
+.shot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1); pointer-events: none; }
+.shot img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; transition: transform 0.25s; }
+.shot:hover img { transform: scale(1.03); }
+.card .what a { text-decoration: none; }
+.card .desc { font-size: 0.9rem; line-height: 1.5; color: var(--muted); }
+.card .meta { margin-top: auto; padding-top: 0.45rem; font-size: 0.75rem; gap: 0 0.45rem; }
+.card .meta .ink { margin-right: 0.25em; }
+.meta { margin-top: 0.3rem; font-size: 0.9rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 0 0.9rem; }
+.more { margin-top: 1.25rem; color: var(--muted); }
+.rows { display: grid; gap: 1rem; }
+.rows p { display: grid; gap: 0.35rem; }
+.rows .when { margin: 0; }
+.kit { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; }
+.kit > span { display: inline-flex; align-items: center; white-space: nowrap; }
+.kit .ink { width: 1.5rem; height: 1.5rem; margin-right: 0.45rem; }
+.hush { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+footer { margin-top: 3.25rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); font-size: 0.9rem; color: var(--muted); }
+/* No margin to hang a logo in: shrink it and set it inline before the name. */
+@media (max-width: 46rem) {
+  .logo { position: static; width: 1.25rem; height: 1.25rem; margin-right: 0.5rem; vertical-align: -0.25rem; }
+  .wide { width: 2.4rem; }
+  .longer { width: 3.6rem; }
+}
+@media (max-width: 36rem) {
+  main { padding-top: 3rem; }
+  .role { order: 1; flex-basis: 100%; }
+  .desc .when { flex-basis: 100%; margin-left: 0; }
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .shot img { aspect-ratio: 16 / 9; }
+  .links { display: grid; grid-template-columns: repeat(2, max-content); gap: 0.6rem 2rem; } /* two and two, rather than three and one left over */
+  .year-key { display: none; }
+}
+@media (min-width: 36.01rem) {
+  .card .desc { font-size: 0.95rem; }
+  .card .meta { font-size: 0.85rem; gap: 0 0.7rem; }
+  .lead .what, .lead .what .word { font-size: 1.6rem; }
+  .lead .shot img { aspect-ratio: 1100 / 764; }
+}
+/* Wide screens: the projects are blocks pushed together, stepping down from the first to the last (blocks.js). Without the script they are a plain mosaic. */
+@media (max-width: 61.99rem) { .extra { display: none; } }
+@media (min-width: 62rem) {
+  .works { width: min(61.25rem, 50vw + 14.25rem); }
+  .grid { position: relative; height: 1000px; grid-template: 474px 250px 234px / 34.5fr 31fr 34.5fr; gap: 12px; }
+  .grid .card { display: flex; flex-direction: column; justify-content: flex-end; box-sizing: border-box; padding: 0 1.1rem 0.95rem; position: relative; --ink: #fff; --halo: rgb(3 14 32 / 0.85); color: var(--ink); }
+  .p-pomme, .p-rainbolt { grid-column: 1 / 3; } .p-curve-guard { grid-column: 3; grid-row: 2 / 4; } .p-vibetrade { grid-column: 1; grid-row: 3; } .p-basis { grid-column: 2; grid-row: 3; }
+  .blocks { display: block; } .grid.blocks .card { position: absolute; left: 0; top: 0; padding: 0 calc(1.1rem + var(--pull, 0px)) calc(0.95rem + var(--lift, 0px)) 1.1rem; }
+  .side, .ground { position: absolute; left: 0; top: 0; overflow: visible; } .ground, .edge { pointer-events: none; } .edge { z-index: 2; }
+  .grid .shade { overflow: hidden; pointer-events: none; } .dim { fill: #0b0b12; opacity: 0.3; } .shade .ink-line { opacity: 0.85; }
+  .paper-side, .ink-side { stroke: #161615; stroke-width: 1.8; stroke-linejoin: round; vector-effect: non-scaling-stroke; } .paper-side, .paper-line { fill: #f4f4f1; } .ink-side, .ink-line { fill: #161615; } .ground { opacity: 0.8; }
+  .ink-side { transition: fill 0.2s; } .card:hover .ink-side, .card:has(:focus-visible) .ink-side { fill: #b81d1f; } /* the raised one shows red underneath, like the scarf */
+  .doodle { pointer-events: none; }
+  /* The chosen one: its picture on the left, its story on paper on the right. The others keep only picture and name. */
+  .grid .shade { left: 0; top: 0; } .grid .shot { right: 0; bottom: calc(100% * (1 - var(--pict, 0.46)) * var(--open)); box-shadow: 0 calc(1.8px * var(--open)) 0 #161615; } .grid .card > .paper { clip-path: inset(calc(100% * (1 - var(--open))) 0 0 0); }
+  /* Nothing changes at once: the picture gives way to the paper like a drawer, and words, logos and crops glide along. */
+  .grid.blocks .card { transition: --lift 0.55s cubic-bezier(0.3, 0, 0.1, 1), --pull 0.55s cubic-bezier(0.3, 0, 0.1, 1); } .grid.blocks .shot img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; transition: none; } .grid.moving .shot img { will-change: transform; } /* placed by blocks.js; kept on a layer of its own at rest, Chrome can leave a picture that loads late unpainted */
+  .grid.blocks .what .word { transition: font-size 0.5s cubic-bezier(0.3, 0, 0.1, 1); } .grid.blocks .card > :is(.head, .desc, .meta) { transition: opacity 0.3s 0.2s, max-height 0.4s; } .grid.blocks .desc { max-height: 6rem; }
+  .grid.blocks .main > :is(.head, .desc, .meta), .grid.blocks .small > :is(.desc, .meta) { opacity: 0; visibility: hidden; transition: opacity 0.15s, visibility 0s 0.15s, max-height 0.4s; } .grid.blocks .small > .desc { max-height: 0; }
+  .main .ink-side { fill: #b81d1f; }
+  .grid.blocks .card { opacity: 1; } .grid.blocks .off { opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0s 0.25s; } .grid.blocks .card:not(.off) { transition: opacity 0.35s, --lift 0.55s cubic-bezier(0.3, 0, 0.1, 1), --pull 0.55s cubic-bezier(0.3, 0, 0.1, 1); }
+  .belt { position: absolute; left: 4.6rem; z-index: 100; display: flex; gap: 0.3rem; margin: 0; padding: 0; list-style: none; background: rgb(244 244 241 / 0.88); } .belt button { display: flex; align-items: center; gap: 0.4rem; min-width: 4rem; height: 2.75rem; padding: 0 0.8rem; border: 0; background: none; color: #161615; font: 400 1.25rem/1 var(--brush); cursor: pointer; } .belt svg { width: 1.3rem; height: 1.1rem; fill: currentColor; } .belt button:hover { color: #b81d1f; } .belt button:disabled { opacity: 0.25; cursor: default; color: #161615; }
+  .small { cursor: pointer; } .grid.blocks .small .what .word { font-size: 1.45rem; } .grid .doodle { transition: opacity 0.25s; } .telling .doodle { opacity: 0; }
+  .grid .card > .paper { position: absolute; z-index: 1; left: 0; right: 0; top: calc(100% * var(--pict, 0.46)); bottom: 0; display: grid; grid-template: auto auto auto auto 1fr / 1fr 1fr; grid-template-areas: "name name" "is more" "big more" "of more" "go made"; column-gap: 2.2rem; padding: 1.4rem 1.7rem 1.3rem; color: #161615; background: #f4f4f1; overflow: hidden auto; }
+  .paper h3 { grid-area: name; } .paper .is { grid-area: is; } .paper .big { grid-area: big; } .paper .of { grid-area: of; } .paper ul { grid-area: more; align-self: start; align-content: start; } .paper .made { grid-area: made; align-self: end; } .paper .go { grid-area: go; align-self: end; } .paper > * { animation: told 0.35s 0.25s both; } .paper.gone { overflow: hidden; } .paper.gone > * { animation: untold 0.15s both; }
+  @keyframes told { from { opacity: 0; } } @keyframes untold { to { opacity: 0; } }
+  .paper h3 { margin: 0 2.4rem 0 0; font: 400 2.4rem/1.05 var(--brush); } .paper h3:focus { outline: none; } .paper p, .paper ul { margin: 0; padding: 0; } .paper .is { margin-top: 0.65rem; font-size: 1.02rem; line-height: 1.45; }
+  .paper .big { margin-top: 1.2rem; font: 400 2.6rem/1 var(--brush); color: #b81d1f; } .paper .of { margin-top: 0.3rem; font-size: 0.95rem; line-height: 1.4; }
+  .paper ul { gap: 0; margin-top: 0.9rem; } .paper li { position: relative; margin: 0.5rem 0 0; padding-left: 1.25rem; font-size: 0.95rem; line-height: 1.4; list-style: none; } .paper li svg { position: absolute; left: 0; top: 0.27em; width: 0.8rem; height: 0.8rem; fill: #161615; overflow: visible; } /* the same brushed stars as at the top of the page */
+  .paper .made { margin-top: 1rem; font-size: 0.85rem; line-height: 1.5; color: #5d5d59; } .paper .go { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; margin-top: auto; padding-top: 1rem; font-size: 1rem; } .paper .go .ink { width: 1.4rem; height: 1.4rem; vertical-align: -0.35rem; }
+  .paper .shut { position: absolute; right: 0.7rem; top: 0.7rem; width: 2.75rem; height: 2.75rem; padding: 0.75rem; border: 0; background: none; color: inherit; cursor: pointer; } .paper .shut:hover { color: #b81d1f; } .paper .shut svg { display: block; width: 100%; height: 100%; overflow: visible; fill: currentColor; }
+  @media (max-width: 77rem) { .grid .card > .paper { column-gap: 1.4rem; padding: 1.1rem 1.2rem 1rem; } .paper h3 { font-size: 1.9rem; } .paper .big { margin-top: 0.8rem; font-size: 2rem; } }
+  .rim, .light { fill: none; stroke: #161615; stroke-width: 1.8; } .light { stroke: #f4f4f1; stroke-width: 2; }
+  .grid .shot { position: absolute; left: 0; top: 0; margin: 0; border-radius: 0; } .grid .shot::after { content: none; }
+  .grid .shot img { aspect-ratio: auto; }
+  .grid .p-pomme .desc, .grid .p-rainbolt .desc { max-width: calc(100% - 7.2rem); } .grid .p-vibetrade .desc { max-width: min(9.5rem, 100% - 4.9rem); }
+  .grid .p-pomme { --halo: rgb(38 32 24 / 0.85); } .grid .p-vibetrade { --halo: rgb(66 26 46 / 0.8); } /* white words everywhere, each with a soft shade in its own picture's colour */
+  /* The words lie on the picture. The space between them still opens the project. */
+  .grid .head, .grid .desc, .grid .meta { position: relative; z-index: 1; margin: 0; padding: 0; pointer-events: none; }
+  .grid .head a, .grid .meta a { pointer-events: auto; }
+  .grid .when, .grid .slim, .more { display: none; }
+  .grid .what .word { font-size: 1.65rem; } .grid .p-pomme .what .word, .grid .p-rainbolt .what .word { font-size: 2.4rem; }
+  .grid .worn { background: none; -webkit-text-fill-color: currentColor; }
+  .grid .head, .grid .desc { text-shadow: 0 0 2px var(--halo), 0 0 4px var(--halo), 0 0 7px var(--halo), 0 0 12px var(--halo), 0 0 18px var(--halo); }
+  .grid .desc { max-width: calc(100% - 4.9rem); font-size: 0.95rem; line-height: 1.35; color: inherit; -webkit-text-stroke: 0.35px; }
+  .grid .meta { position: absolute; right: calc(1rem + var(--pull, 0px)); bottom: calc(0.95rem + var(--lift, 0px)); gap: 0.5rem; flex-wrap: nowrap; color: inherit; }
+  /* links are dabs of paper with the logo in ink, readable on any picture */
+  .grid .meta { gap: 0.35rem; } .grid .meta a { justify-content: center; width: 2.05rem; height: 2.05rem; font-size: 0; color: #161615; background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cpath fill=%22%23f4f4f1%22 d=%22M94.7 50.0L95.0 54.4L95.6 59.1L95.6 63.8L93.4 68.0L91.6 72.2L90.3 76.9L86.5 80.0L83.5 83.5L78.9 85.2L75.6 88.3L71.9 90.9L67.4 91.9L63.4 94.3L58.9 94.7L54.2 92.9L50.0 92.0L45.9 91.9L41.8 91.5L38.0 89.4L34.2 88.2L30.0 87.4L26.5 85.2L22.6 83.4L18.9 81.1L15.8 78.1L13.4 74.4L10.9 70.9L8.4 67.2L5.7 63.4L4.1 59.1L3.3 54.6L1.4 50.0L2.4 45.3L3.5 40.7L6.1 36.7L6.8 32.1L9.3 28.3L12.8 25.2L15.1 21.3L17.5 17.5L20.9 14.6L24.5 11.9L29.1 10.9L33.0 8.9L37.3 8.0L41.6 7.6L45.7 6.1L50.0 4.9L54.5 4.7L58.8 5.7L63.1 6.8L66.7 9.6L70.5 11.6L74.5 13.3L77.4 16.6L80.4 19.6L84.0 22.1L87.2 25.2L89.7 28.8L91.1 33.0L92.5 37.1L93.5 41.3L94.7 45.6Z%22/%3E%3C/svg%3E") 0 0 / 100% 100%; }
+  .grid .meta a:nth-child(2) { background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cpath fill=%22%23f4f4f1%22 d=%22M92.3 50.0L92.5 54.2L90.7 58.1L91.0 62.4L90.8 66.9L88.7 70.7L87.0 74.7L83.3 77.3L81.0 81.0L77.8 83.9L75.1 87.5L71.7 90.5L67.5 92.2L63.5 94.5L59.1 95.7L54.6 97.2L50.0 96.6L45.6 94.8L41.1 95.0L37.0 92.8L32.5 92.4L28.6 89.9L24.9 87.6L20.4 86.1L18.0 82.0L15.4 78.4L12.0 75.4L10.0 71.4L8.9 67.0L5.9 63.4L5.2 58.9L4.1 54.5L4.9 50.0L4.4 45.5L6.2 41.3L7.5 37.1L9.6 33.3L12.6 30.0L14.5 26.3L17.0 22.9L19.7 19.7L22.8 16.9L26.0 14.1L29.4 11.5L33.7 10.7L37.2 7.9L41.4 6.8L45.6 5.2L50.0 3.0L54.6 2.9L59.3 3.3L64.0 4.0L68.5 5.4L72.0 8.8L76.7 10.1L79.2 14.4L83.4 16.6L86.6 19.9L88.0 24.6L91.0 28.1L91.5 32.8L92.3 37.2L91.3 41.8L91.2 45.9Z%22/%3E%3C/svg%3E"); } .grid .meta a:nth-child(3) { background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cpath fill=%22%23f4f4f1%22 d=%22M95.9 50.0L96.1 54.5L95.3 59.0L91.8 62.7L90.1 66.6L87.5 70.1L84.1 72.8L82.2 76.4L80.0 80.0L76.9 82.8L74.1 86.0L70.0 87.5L66.4 89.5L62.4 90.8L58.5 92.7L54.4 94.7L50.0 95.2L45.4 96.3L40.9 95.8L36.1 95.9L32.0 93.4L27.8 91.5L23.7 89.3L20.3 86.2L17.5 82.5L15.0 78.7L12.1 75.3L9.8 71.5L7.8 67.5L5.7 63.4L6.2 58.7L5.0 54.4L5.3 50.0L7.2 45.8L7.1 41.5L7.6 37.1L9.4 33.2L10.3 28.8L11.8 24.5L15.8 22.0L18.5 18.5L22.6 16.6L25.7 13.7L29.2 11.0L33.5 10.1L37.5 8.7L41.5 7.2L45.6 5.8L50.0 6.7L54.2 7.1L58.5 7.2L62.9 7.4L66.9 9.3L71.1 10.4L75.7 11.6L79.3 14.3L83.7 16.3L86.4 20.1L89.7 23.5L92.4 27.4L92.6 32.3L94.9 36.4L96.2 40.8L96.1 45.5Z%22/%3E%3C/svg%3E"); }
+  .grid .meta .ink { width: 1.5rem; height: 1.5rem; margin: 0; } .grid .meta .globe { stroke: currentColor; stroke-width: 3; } .grid .meta a:hover { color: #b81d1f; }
+}
+/* The page ends in the world of the opening, with a katana in a stump (hero-layout/ending), clear below the blocks. */
+:root { --land-w: max(100vw, 93.5rem); --land-x: 0rem; } body { overflow-x: clip; } main { position: relative; padding-bottom: 0; } footer { display: none; } .works { --land-gap: 0.24; padding-bottom: calc(var(--land-w) * var(--land-gap)); }
+.land { --w: var(--land-w); display: block; position: absolute; z-index: -1; left: calc(50% - 50vw); bottom: 0; width: calc(100vw + var(--pan, 0rem)); height: calc(var(--w) * 0.25); overflow: clip; --fade: linear-gradient(90deg, #0000 var(--pan, 0rem), #0008 calc(var(--pan, 0rem) + 7vw), #000 calc(var(--pan, 0rem) + 17vw), #000 calc(100% - 17vw), #0008 calc(100% - 7vw), #0000); -webkit-mask: var(--fade); mask: var(--fade); } /* starts where the window does once the page has panned, and melts into the paper at both sides like the opening */
+.land > div { position: absolute; left: calc(var(--pan, 0rem) + var(--land-x)); bottom: 0; width: var(--w); aspect-ratio: 4; } .land img { position: absolute; height: auto; will-change: transform; }
+.pull { --u: calc(var(--land-w) / 2560); display: block; position: absolute; z-index: 1; left: calc(50% - 50vw + var(--pan, 0rem) + var(--land-x) + 1195 * var(--u)); bottom: calc(149.7 * var(--u)); width: calc(170 * var(--u)); height: calc(346.6 * var(--u)); padding: 0; border: 0; background: none; cursor: grab; touch-action: none; user-select: none; }
+.pull:active { cursor: grabbing; } .pull:focus-visible { outline: 2px solid #b91e26; outline-offset: 4px; }
+.pull span { position: absolute; left: 50%; bottom: calc(23.7 * var(--u)); width: calc(75.0 * var(--u)); translate: -50% 0; rotate: 7deg; transform-origin: 50% 100%; padding-top: calc(500 * var(--u)); overflow: visible; overflow-y: clip; pointer-events: none; } /* cut off where the blade enters the wood */
+.pull b { position: relative; display: block; translate: 0 calc(142.0 * var(--u)); } .pull b img { display: block; width: 100%; height: auto; }
+.pull canvas { position: absolute; left: calc(12.4 * var(--u)); top: calc(-7.7 * var(--u)); width: calc(360.0 * var(--u)); height: calc(252.0 * var(--u)); } /* the loose ends of the scarf; its turns round the grip are part of the sword */
+  .pull .lip { position: absolute; left: calc(-134.0 * var(--u)); bottom: calc(-76.7 * var(--u)); width: calc(429.0 * var(--u)); height: auto; pointer-events: none; } /* the front of the stump, over the blade */
+.pull .lip { position: absolute; left: calc(-134.0 * var(--u)); bottom: calc(-76.7 * var(--u)); width: calc(429.0 * var(--u)); height: auto; pointer-events: none; } /* the front of the stump, over the blade */
+.mist { position: absolute; left: -12%; width: 124%; height: 46%; bottom: 12%; will-change: transform, opacity; } .mist ~ .mist { bottom: 4%; height: 40%; } /* drifts between the layers, lies thickest while the scene unfolds (forest.js) */
+.mist u { position: absolute; inset: 0 -50% 0 0; background: 0 0 / 33.3333% 100% repeat-x; } .land.pop .mist u { animation: drift 80s linear infinite; } .land.pop .mist ~ .mist u { animation-duration: 55s; } @keyframes drift { to { translate: -33.3333% 0; } }
+.land i { position: absolute; top: -7%; margin-left: 12vw; width: 1.7rem; height: 1.7rem; scale: var(--z); opacity: 0; background: url(/home/hero/petals.webp?v=43d1faf0) 0 0 / 400% 100%; }
+.land.pop i { animation: petal var(--t) var(--d) linear infinite; } @keyframes petal { from { opacity: 1; translate: 0 0; rotate: 0deg; } to { opacity: 1; translate: -14vw 29vw; rotate: -520deg; } }
+/* On phones and tablets the same scene is cropped round the sword, and a tap pulls it, so that a swipe still scrolls. */
+@media not all and (min-width: 62rem) { :root { --land-w: max(100vw, 58rem); --land-x: calc(50vw - var(--land-w) / 2); } .works { --land-gap: 0.235; } .pull { touch-action: pan-y; } }
+main:not(.grown) :is(.land, .pull) { display: none; } main:not(.grown) .works { padding-bottom: 3.5rem; } /* until all its pictures are here (forest.js) */
+@media print { .land, .pull { display: none; } .works { padding-bottom: 0; } }
+@media (prefers-reduced-motion: reduce) { a, .shot img, .grid.blocks .card, .grid.blocks .card :is(.shot img, .word), .grid.blocks .card > :is(.head, .desc, .meta) { transition: none; } .paper > * { animation: none !important; } }
+@media print {
+  :root { --bg: #fff; --fg: #000; --muted: #444; --rule: #bbb; }
+  main { padding-top: 0; }
+  footer, body::before { display: none; }
+}

@@ -4,13 +4,14 @@ import * as NavigationMenu from '@radix-ui/react-navigation-menu';
 import { usePerformanceMode } from '@/contexts/performance-mode-context';
 import { usePathname } from 'next/navigation';
 import { useTransitionState } from '@/components/ui/page-transition';
+import { LANDING_2026 } from '@/lib/editions';
 
 export default function Navbar(){
     const { mode, resetMode } = usePerformanceMode();
     const pathname = usePathname();
     const { transitionStage, navigateWithTransition } = useTransitionState();
 
-    const isQualitySelector = mode === null && pathname === '/';
+    const isQualitySelector = mode === null && pathname === LANDING_2026;
 
     // Panel windows are torn-off tool windows on a second monitor, not pages.
     // Site chrome over them costs the top of the panel and reads as a bug:

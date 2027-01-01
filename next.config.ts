@@ -20,6 +20,18 @@ const nextConfig: NextConfig = {
   // bundle and materials render blank with no error to trace.
   transpilePackages: ['blender-to-threejs'],
 
+  // The root serves public/home.html: one static page with everything on it,
+  // no JavaScript bundle, fonts or page transitions. It skips app/layout.tsx
+  // entirely, which is the point, since that layout wraps every route in the
+  // transition, the navbar and the casino prefetch. The interactive site still
+  // lives at /about, /experience, /projects and /resume, and its landing page
+  // at /editions/2026 (see app/editions).
+  async rewrites() {
+    return {
+      beforeFiles: [{ source: '/', destination: '/home.html' }],
+    }
+  },
+
   // Public files default to `max-age=0, must-revalidate`, so every visit re-asks
   // the server about each of /resume's ~40 assets before it can start. Files
   // whose URL carries a content version (`?v=`) never change under that URL;
@@ -31,6 +43,8 @@ const nextConfig: NextConfig = {
     return [
       { source: asset, headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=2592000' }] },
       { source: asset, has: [{ type: 'query', key: 'v' }], headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
+      // The static home page's own styles and scripts are versioned the same way.
+      { source: '/home/:path*/:file([^/]+\\.(?:css|js))', has: [{ type: 'query', key: 'v' }], headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
     ]
   },
 
