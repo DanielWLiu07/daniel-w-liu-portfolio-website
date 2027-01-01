@@ -69,7 +69,7 @@ window.ink = (function () {
   /* Settles when a picture has loaded. Decoding it early only saves a hitch: browsers may refuse or stall, so it is never waited on for long. */
   function loaded(img) {
     return new Promise(function (done, fail) {
-      if (img.complete && img.naturalWidth) return done();
+      if (img.complete) return img.naturalWidth ? done() : fail(new Error('picture failed'));
       img.addEventListener('load', done, { once: true }); img.addEventListener('error', fail, { once: true });
     }).then(function () {
       return Promise.race([img.decode().catch(function () {}), new Promise(function (done) { setTimeout(done, 1200); })]);

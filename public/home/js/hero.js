@@ -61,17 +61,44 @@
     e.preventDefault(); document.getElementById('top').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' });
   });
 
-  /* The entrance starts as soon as every drawing is ready, and never later than 4 seconds. */
-  if (still.matches || scrollY > innerHeight) return;
-  var up = false;
-  function rise() {
-    if (up) return; up = true;
-    hero.classList.add('pop'); hero.classList.remove('wait');
-    setTimeout(function () { hero.classList.remove('pop'); }, 3600);
+  /* The page opens once everything on it is loaded and running: first the opening, then the rest (the sitting cat, the projects, the forest).
+     On a slow line it does not wait for ever: 12 seconds for the opening, 4 more for the rest, which then goes on loading out of sight. */
+  var html = document.documentElement, open = false;
+  function enter(quietly) { /* quietly: for a reader who comes back to a place further down */
+    if (open) return; open = true;
+    html.classList.remove('loading');
+    if (quietly) { hero.classList.remove('wait'); return; }
+    setTimeout(function () { /* the word is gone before the moon comes */
+      hero.classList.remove('wait'); if (still.matches) return;
+      hero.classList.add('pop'); setTimeout(function () { hero.classList.remove('pop'); }, 3600);
+    }, 280);
   }
+  function fetched(src) { var i = new Image(); i.src = src; return ink.loaded(i); }
   function drawn(el) { /* pictures, and boxes that hold them; the cat and the branch have a decode() of their own */
-    return Promise.all((el.decode ? [el] : [].slice.call(el.querySelectorAll('img'))).map(function (i) { return i.decode(); })).catch(function () {});
+    if (el.matches('img')) return ink.loaded(el);
+    return el.decode ? el.decode() : Promise.all([].map.call(el.querySelectorAll('img'), ink.loaded));
   }
-  hero.classList.add('wait'); setTimeout(rise, 4000);
-  Promise.all(layers.map(drawn)).then(function () { requestAnimationFrame(rise); });
+  function sheet(el) { return fetched(getComputedStyle(el).backgroundImage.slice(5, -2)); }
+  function lettering() { /* the font sheet comes from elsewhere and holds nothing up (home.html), so it is waited for here */
+    var link = document.getElementById('fonts');
+    return new Promise(function (done) {
+      if (link.media === 'all') return done();
+      link.addEventListener('load', done); link.addEventListener('error', done);
+    }).then(function () { return Promise.all(['400 1em "Caveat Brush"', '600 1em "Klee One"'].map(function (font) { return document.fonts.load(font); })); });
+  }
+  function all(list, limit) { /* settles when all are done, whether or not they worked */
+    return Promise.race([new Promise(function (done) { setTimeout(done, limit); }), Promise.all(list.map(function (one) { return Promise.resolve(one).catch(function () {}); }))]);
+  }
+  function rest() { /* each part of the page answers the event with a promise of its own */
+    var net = navigator.connection, call = new CustomEvent('rest', { detail: [] }); if (net && net.saveData) return [];
+    hero.dispatchEvent(call);
+    return call.detail.concat([].map.call(document.querySelectorAll('.works .shot img'), function (img) { img.loading = 'eager'; return ink.loaded(img); }));
+  }
+  hero.classList.add('wait');
+  var letters = lettering();
+  var parsed = new Promise(function (done) { document.addEventListener('DOMContentLoaded', done); }); /* by then every script has run */
+  all(layers.map(drawn).concat(ink.loaded(arrow), sheet(hero.querySelector('.petal'))), 12000)
+    .then(function () { return parsed; }).then(function () { return all(rest().concat(letters), 4000); })
+    .then(function () { requestAnimationFrame(function () { enter(); }); });
+  parsed.then(function () { requestAnimationFrame(function () { if (scrollY > innerHeight * 0.5) enter(true); }); });
 })();

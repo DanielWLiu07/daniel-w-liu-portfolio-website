@@ -20,7 +20,7 @@
 .cue { position: absolute; margin: 0; z-index: 2; left: 50%; bottom: 1.4svh; transform: translateX(-50%); padding: 1.2rem 2.2rem; font: 400 1.35rem/1 var(--brush); text-align: center; text-decoration: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 80%, transparent), transparent); }
 .cue img { will-change: transform; display: block; width: 3.7rem; height: auto; margin: 0 auto; }
 /* The entrance: out of the white, one layer after another from the back to the front. Each fades in low down, rises and glides to a stop while the next is already on its way; none overshoots. */
-.hero.wait .scene, .hero.wait .cue { opacity: 0; }
+.hero.wait .scene, .hero.wait .cue { opacity: 0; } /* until everything is loaded (hero.js); the loading screen itself is in home.html */
 .hero.pop .stage > * { --at: calc(var(--i, 8.6) * 0.145s - 0.2s); animation: settle 1.25s var(--at) cubic-bezier(0.25, 0.5, 0.12, 1) backwards, show 0.4s var(--at) ease-out backwards; }
 .hero.pop .stage > .moon { --at: 0s; }
 .hero.pop .stage > #branch { --at: 1.3s; }

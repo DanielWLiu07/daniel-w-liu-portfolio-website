@@ -113,18 +113,18 @@
     var on = complete && away; if (on === box.classList.contains('in')) return;
     box.classList.toggle('in', on); if (ink.lamp) ink.lamp.show(on); if (!on) document.documentElement.style.cursor = ''; if (on) setTimeout(function () { if (box.classList.contains('in')) scrollV = 1.2; }, 140); /* the cloth trails behind as it rises; it is the last to start (rail.css) */
   }
-  function load() { /* nothing is fetched until the reader gets near, and never where there is no room for the cat */
+  function load() { /* fetched right after the opening, and never where there is no room for the cat */
     if (sheet.src || !box.clientWidth) return;
     sheet.src = box.dataset.sheet; rock.loading = 'eager';
     /* all at once, with the lamp behind it if there is one: the cat never shows without its cliff, and if one of them fails the corner stays empty */
-    Promise.all([sheet.decode(), rock.decode(), ink.lamp && ink.lamp.load()]).then(function () {
+    return Promise.all([sheet.decode(), rock.decode(), ink.lamp && ink.lamp.load()]).then(function () {
       ink.texture(gl, sheet, true); ready = true; size();
       for (var i = 0; i < 120; i++) step(1 / 120); /* let the cloth settle out of sight */
       draw(); run();
       requestAnimationFrame(function () { requestAnimationFrame(function () { complete = ready; show(); }); }); /* by now the first drawing is on the canvas */
     }).catch(function () {});
   }
-  new IntersectionObserver(function (e) { near = e[e.length - 1].isIntersecting; if (near) load(); }, { rootMargin: '30%' }).observe(box);
+  new IntersectionObserver(function (e) { near = e[e.length - 1].isIntersecting; if (near) load(); }, { rootMargin: '30%' }).observe(box); hero.addEventListener('rest', function (e) { e.detail.push(load()); });
   new IntersectionObserver(function (e) { away = !e[e.length - 1].isIntersecting; show(); }, { rootMargin: '-4% 0px 0px' }).observe(hero);
   addEventListener('resize', function () { if (near) load(); if (ready) size(); });
   addEventListener('scroll', function () { scrollV = clamp(scrollV + (scrollY - lastY) * 0.012, -1.6, 1.6); lastY = scrollY; }, { passive: true });

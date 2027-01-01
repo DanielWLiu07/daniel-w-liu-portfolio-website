@@ -129,15 +129,16 @@
     var n = Math.ceil(h * 120); for (var i = 0; i < n; i++) step(h / n); draw();
   });
 
-  function faces() { /* the turning drawings wait until the opening has settled */
-    if (!T || still.matches || !loaded) return;
+  function faces() { /* the turning drawings are fetched after the opening */
+    if (!T || still.matches || !loaded || turnTex) return;
     var i = new Image(); i.src = '/home/hero/cat-turn.webp?v=' + T.v;
-    i.decode().then(function () { if (!loaded) return; var t = ink.texture(gl, i, true); gl.bindTexture(gl.TEXTURE_2D, partsTex); turnTex = t; }).catch(function () {});
+    return i.decode().then(function () { if (!loaded) return; var t = ink.texture(gl, i, true); gl.bindTexture(gl.TEXTURE_2D, partsTex); turnTex = t; }).catch(function () {});
   }
   var pic = new Image(); pic.src = '/home/hero/cat-parts.webp?v=' + D.v;
   ready = pic.decode().then(function () {
-    partsTex = ink.texture(gl, pic, true); loaded = true; size(); draw(); run(); setTimeout(faces, 3500);
+    partsTex = ink.texture(gl, pic, true); loaded = true; size(); draw(); run();
   }).catch(plain);
+  hero.addEventListener('rest', function (e) { e.detail.push(faces()); });
   cv.addEventListener('webglcontextlost', function () { loaded = false; plain(); });
   new ResizeObserver(size).observe(cv); hero.addEventListener('easeoff', size);
   still.addEventListener('change', function () { all.forEach(function (c) { c.a.fill(0); c.v.fill(0); }); look = [0, 0]; round = 0; draw(); run(); });
