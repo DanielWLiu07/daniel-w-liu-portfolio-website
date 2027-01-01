@@ -25,7 +25,8 @@ window.ink = (function () {
     return beat;
   })();
 
-  /* Calls draw(seconds since the last one, time) on the beat while `el` is on screen and ready() holds.
+  /* Calls draw(seconds since the last one, time) on the beat while `el` is on screen and ready() holds. (Only touching the edge of the screen
+     does not count: the opening does that the whole time someone reads About.)
      Returns a function that starts it again after something has changed. */
   function loop(el, ready, draw, margin) {
     var seen = !margin, running = false, before = 0;
@@ -40,7 +41,7 @@ window.ink = (function () {
       if (running || !seen || still.matches || !ready()) return;
       running = true; before = performance.now(); requestAnimationFrame(frame);
     }
-    new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; run(); }, { rootMargin: margin || '0px' }).observe(el);
+    new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; run(); }, { rootMargin: margin || '-2px' }).observe(el);
     return run;
   }
 

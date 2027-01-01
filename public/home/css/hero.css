@@ -18,11 +18,9 @@
 .hero-name img { display: block; width: 100%; height: auto; }
 .stage .rise { z-index: 2; } /* the name hangs between the moon and the mountains, and sinks behind them on scroll */
 .cue { position: absolute; margin: 0; z-index: 2; left: 50%; bottom: 1.4svh; transform: translateX(-50%); padding: 1.2rem 2.2rem; font: 400 1.35rem/1 var(--brush); text-align: center; text-decoration: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 80%, transparent), transparent); }
-.cue img { display: block; width: 3.7rem; height: auto; margin: 0 auto; }
+.cue img { will-change: transform; display: block; width: 3.7rem; height: auto; margin: 0 auto; }
 /* The entrance: out of the white, one layer after another from the back to the front. Each fades in low down, rises and glides to a stop while the next is already on its way; none overshoots. */
 .hero.wait .scene, .hero.wait .cue { opacity: 0; }
-.petal { transition: opacity 1s 1.6s; }
-.hero.wait .petal { opacity: 0; transition: none; }
 .hero.pop .stage > * { --at: calc(var(--i, 8.6) * 0.145s - 0.2s); animation: settle 1.25s var(--at) cubic-bezier(0.25, 0.5, 0.12, 1) backwards, show 0.4s var(--at) ease-out backwards; }
 .hero.pop .stage > .moon { --at: 0s; }
 .hero.pop .stage > #branch { --at: 1.3s; }
@@ -33,8 +31,7 @@
 @keyframes settle { from { translate: 0 calc((14 + var(--i, 8.6) * 3.6) * 1svh); } }
 @keyframes unmist { to { -webkit-mask-size: 100% 160%; mask-size: 100% 160%; } }
 @keyframes show { from { opacity: 0; } }
-.petal { position: absolute; top: -3rem; width: 1.7rem; height: 1.7rem; background: url(/home/hero/petals.webp?v=43d1faf0) 0 0 / 400% 100%; animation: drift linear infinite; }
-@keyframes drift { to { transform: translate(-46vw, 112svh) rotate(-520deg); } }
+.petal { position: absolute; top: -3rem; width: 1.7rem; height: 1.7rem; background: url(/home/hero/petals.webp?v=43d1faf0) 0 0 / 400% 100%; will-change: transform; } /* they wait above the screen; hero.js lets them fall */
 @media (max-aspect-ratio: 1/1) { .stage { left: 0; margin-left: calc(var(--w) * -0.365 + 50vw); } .hero-name { top: 9svh; } }
 @media (min-aspect-ratio: 2/1) { .hero-name { top: 3svh; width: 50svh; } }
 @media (prefers-reduced-motion: reduce) { .petal { display: none; } .hero.pop * { animation: none !important; } }

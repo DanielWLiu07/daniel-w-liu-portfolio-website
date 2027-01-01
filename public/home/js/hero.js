@@ -7,18 +7,30 @@
 
   /* Layers further away move less, as the page scrolls and the pointer moves. */
   var queued = false, seenY = -1, before = 0;
+  /* Coming back: once the opening has left the screen its layers fold down, the far ones the most. On the way up they rise again on a spring,
+     so they are still settling when the page stops. fold: 0 standing, 1 down. */
+  var away = false, fold = 0, foldV = 0, greeted = true;
+  function unfold(y, tall, h) {
+    if (y >= tall - 2) { away = true; fold = 1; foldV = 0; greeted = false; return; }
+    if (!away) return;
+    var x = ink.clamp((y / tall - 0.1) / 0.9, 0, 1), aim = x * x * (3 - 2 * x);
+    for (var k = 0; k < 4; k++) { foldV += (75 * (aim - fold) - 14.5 * foldV) * h / 4; fold += foldV * h / 4; }
+    if (!greeted && fold < 0.35) { greeted = true; hero.dispatchEvent(new Event('return')); }
+    if (aim === 0 && Math.abs(fold) < 0.0004 && Math.abs(foldV) < 0.004) { away = false; fold = foldV = 0; }
+  }
   function draw(t) {
     queued = false;
     if (t && scrollY === seenY && !ink.beat(t)) return ask(); /* scrolling keeps the screen's own pace, the rest keeps the beat */
     seenY = scrollY; if (still.matches) return;
-    var y = Math.min(scrollY, hero.offsetHeight), reach = Math.min(innerWidth, 1800) * 0.13;
-    var pull = 1 - Math.exp(-7 * Math.min(0.05, Math.max(0, ((t || 0) - before) / 1000))); before = t || 0;
+    var tall = hero.offsetHeight, y = Math.min(scrollY, tall); if (y === tall && fold === 1) return; /* out of sight and folded: nothing to move */
+    var reach = Math.min(innerWidth, 1800) * 0.13;
+    var h = Math.min(0.05, Math.max(0, ((t || 0) - before) / 1000)), pull = 1 - Math.exp(-7 * h); before = t || 0; unfold(y, tall, h);
     px += (wantX - px) * pull; py += (wantY - py) * pull;
     layers.forEach(function (el) {
       var depth = +el.dataset.depth, lean = 0.2 - depth;
-      el.style.transform = 'translate3d(' + (-px * lean * reach).toFixed(2) + 'px,' + (y * depth - py * lean * reach * 0.45).toFixed(2) + 'px,0)';
+      el.style.transform = 'translate3d(' + (-px * lean * reach).toFixed(2) + 'px,' + (y * depth + fold * Math.max(0, depth) * tall * 0.75 - py * lean * reach * 0.45).toFixed(2) + 'px,0)';
     });
-    if (Math.abs(wantX - px) + Math.abs(wantY - py) > 0.003) ask();
+    if (Math.abs(wantX - px) + Math.abs(wantY - py) > 0.003 || (away && fold !== 1)) ask();
   }
   function ask() { if (!queued) { queued = true; requestAnimationFrame(draw); } }
   addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask);
@@ -28,16 +40,15 @@
   hero.addEventListener('pointerleave', function () { wantX = wantY = 0; ask(); });
   draw();
 
-  /* Petals, moon and arrow. The petals take over from their CSS animation, at the same speed and place, to join the beat. */
-  var petals = [].map.call(hero.querySelectorAll('.petal'), function (el) {
-    var p = { el: el, lasts: parseFloat(el.style.animationDuration), ahead: -parseFloat(el.style.animationDelay) };
-    if (!still.matches) { el.style.animation = 'none'; el.style.willChange = 'transform'; }
-    return p;
+  /* Petals, moon and arrow. The first petal lets go once the whole scene stands, the others follow one by one; `falling` is how long that has been going on. */
+  var falling = 0, petals = [].map.call(hero.querySelectorAll('.petal'), function (el, i) {
+    return { el: el, lasts: +el.dataset.lasts, after: [0, 5.1, 1.5, 8.6, 3.2, 10.4, 6.8, 12.3][i] };
   });
   ink.loop(hero, function () { return true; }, function (h, t) {
     var s = t / 1000;
+    if (away) falling = 0; else if (!/wait|pop/.test(hero.className)) falling += h;
     petals.forEach(function (p) {
-      var f = (s + p.ahead) / p.lasts % 1;
+      var f = Math.max(0, falling - p.after) / p.lasts % 1;
       p.el.style.transform = 'translate(' + (-46 * f).toFixed(3) + 'vw,' + (112 * f).toFixed(3) + 'svh) rotate(' + (-520 * f).toFixed(1) + 'deg)';
     });
     /* Ring and red rise, sink and sway together; the pointer turns the ring alone. The moon only ever sinks from its place, so it stays clear of the top edge. */

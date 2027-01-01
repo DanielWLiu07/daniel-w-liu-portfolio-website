@@ -153,6 +153,7 @@
     else if (e.type === 'pointerdown' && over(x, y) < 1) glance = now + 2.4;
     drag.move(x, y, e.timeStamp);
   }
+  hero.addEventListener('return', function () { glance = now + 1.5; }); /* a look over the shoulder for whoever scrolls back up */
   hero.addEventListener('pointermove', follow); hero.addEventListener('pointerdown', follow);
   hero.addEventListener('pointerleave', function () { held = now - 1.5; drag.end(); if (back) left = now; back = false; });
 })();
