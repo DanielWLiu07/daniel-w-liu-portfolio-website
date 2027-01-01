@@ -1,7 +1,7 @@
 /* Section list: underlines the section being read. */
 (function () {
-  var nav = document.getElementById('legend'), stroke = nav.querySelector('svg'), still = ink.still;
-  var links = [].slice.call(nav.querySelectorAll('a')), heads = links.map(function (a) { return document.getElementById(a.hash.slice(1)); });
+  var nav = document.getElementById('legend'), stroke = nav.querySelector('svg:not(.out)'), still = ink.still;
+  var links = [].slice.call(nav.querySelectorAll('a[href^="#"]')), heads = links.map(function (a) { return document.getElementById(a.hash.slice(1)); });
 
   /* The underline is one stroke on a spring: it keeps its speed when the section changes mid-way, stretches to each word, and thickens a little while it flies.
      now: place x, y and width w, with speeds v (down) and u (wider). */
@@ -31,13 +31,20 @@
     now.x = aim.x; if (!running) { last = performance.now(); running = requestAnimationFrame(step); }
   }
 
+  /* The page pans left from the projects on (rail.css). A gap between the two lines keeps it from flickering back and forth. */
+  var page = nav.parentNode, works = document.getElementById('projects'), panned = false; page.classList.add('pans');
+  function pan() {
+    var y = works.getBoundingClientRect().top / innerHeight, want = y < (panned ? 0.52 : 0.42);
+    if (want !== panned) { panned = want; page.classList.toggle('panned', want); }
+  }
+
   var queued = false;
   function mark() {
     queued = false; var line = innerHeight * 0.22, at = -1;
     heads.forEach(function (h, i) { if (h.getBoundingClientRect().top < line) at = i; });
     if (scrollY + innerHeight >= document.documentElement.scrollHeight - 4) at = heads.length - 1;
     links.forEach(function (a, i) { if (i === at) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
-    glide(at);
+    glide(at); pan();
   }
   function ask() { if (!queued) { queued = true; requestAnimationFrame(mark); } }
   addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); mark();
