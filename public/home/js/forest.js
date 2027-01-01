@@ -49,7 +49,7 @@
   }
 
   /* All or nothing: the page ends after the projects until every picture is here, then the whole scene is added below.
-     Fetching starts two screens ahead and is tried three times. */
+     It is fetched right after the opening, or two screens ahead at the latest, and tried three times. */
   const fetched = (src) => { const img = new Image(); img.src = src; return ink.loaded(img); };
   const load = (tries = 3) => Promise.all([
     ...[...land.querySelectorAll('img'), ...sword.querySelectorAll('img')].map((img) => {
@@ -62,8 +62,11 @@
   ]).then(
     () => land.parentElement.classList.add('grown'),
     () => { if (tries > 1) setTimeout(load, 3000, tries - 1); });
+  let begun;
+  const begin = () => begun || (begun = load());
+  document.getElementById('hero').addEventListener('rest', (e) => e.detail.push(begin()));
   new IntersectionObserver(([entry], watch) => {
-    if (entry.isIntersecting) { watch.disconnect(); load(); }
+    if (entry.isIntersecting) { watch.disconnect(); begin(); }
   }, { rootMargin: '0px 0px 200%' }).observe(document.querySelector('.works'));
   new IntersectionObserver(([entry]) => {
     seen = entry.isIntersecting;

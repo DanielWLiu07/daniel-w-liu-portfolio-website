@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Daniel W Liu</title>
+<script>(function (c) { c.add('loading'); setTimeout(function () { c.remove('loading'); }, 20000); })(document.documentElement.classList); /* hero.js opens the page; this is only in case it never runs */</script>
 <meta name="description" content="Computer Science and Finance at the University of Waterloo. Experience, projects and résumé on one page.">
 <link rel="canonical" href="https://www.danielwliu.com/">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -23,13 +24,24 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Daniel W Liu","url":"https://www.danielwliu.com/","affiliation":{"@type":"CollegeOrUniversity","name":"University of Waterloo"},"sameAs":["https://github.com/DanielWLiu07","https://www.linkedin.com/in/danielwliu/"]}
 </script>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat+Brush&amp;family=Klee+One:wght@600&amp;display=swap">
-<link rel="stylesheet" href="/home/css/page.css?v=95e3e201">
-<link rel="stylesheet" href="/home/css/rail.css?v=d9b9a7f2">
-<link rel="stylesheet" href="/home/css/hero.css?v=1d283152">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+/* The loading screen comes before everything, style sheets included, so that it is there at once. The word is the heading font as a drawing. */
+body { background: #f7f7f5; } .loading { overflow: hidden; } .loading :is(.hero, main) { visibility: hidden; }
+.loader { position: fixed; z-index: 9; inset: 0; display: grid; place-items: center; visibility: hidden; opacity: 0; translate: 0 -0.6rem; transition: opacity 0.3s, translate 0.35s ease-in, visibility 0s 0.35s; pointer-events: none; } .loading .loader { visibility: visible; opacity: 1; translate: none; transition: none; }
+/* The word is redrawn like the rest of the lettering on the page (redraw.js), with filters of its own because nothing else is here yet. */
+.loader .word { width: 9.5rem; fill: #161615; overflow: visible; filter: url(#loading-1); animation: loading 0.84s step-end infinite; }
+@keyframes loading { 0% { filter: url(#loading-1); } 33.33% { filter: url(#loading-2); } 66.67%, 100% { filter: url(#loading-3); } }
+@media (prefers-reduced-motion: reduce) { .loader .word { animation: none; } } @media print { .loader { display: none; } }
+</style>
 </head>
 <body>
+<div class="loader" id="loader" role="status" aria-label="Loading"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="loading-1" x="-6%" y="-20%" width="112%" height="140%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.045 0.05" numOctaves="1" seed="5"/><feDisplacementMap in="SourceGraphic" scale="6.5" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="loading-2" x="-6%" y="-20%" width="112%" height="140%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.045 0.05" numOctaves="1" seed="10"/><feDisplacementMap in="SourceGraphic" scale="6.5" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="loading-3" x="-6%" y="-20%" width="112%" height="140%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.045 0.05" numOctaves="1" seed="15"/><feDisplacementMap in="SourceGraphic" scale="6.5" xChannelSelector="R" yChannelSelector="G"/></filter></svg><svg class="word" viewBox="0 0 200 56.9" aria-hidden="true"><path fill-rule="evenodd" d="M6.2 3.0L4.8 3.5L4.2 4.0L3.7 5.0L3.2 8.0L2.7 9.4L2.7 10.2L2.3 11.1L1.8 12.9L1.3 15.8L1.1 23.8L0.2 29.2L0.2 32.6L0.0 33.6L0.2 36.4L1.1 38.2L2.5 39.8L5.6 41.8L7.2 42.5L9.9 43.3L12.9 43.5L13.9 43.1L15.1 42.0L18.0 38.9L18.9 37.3L19.4 35.4L19.2 34.5L18.6 33.7L18.1 33.4L17.1 33.4L16.4 33.9L14.5 35.5L14.0 35.7L12.0 37.5L10.5 37.8L9.4 37.5L8.4 36.4L7.3 33.9L7.3 32.1L8.4 19.6L8.9 15.9L9.7 12.0L9.9 9.9L11.1 6.4L11.2 4.9L10.7 4.1L9.6 3.5L7.6 2.9ZM29.4 17.5L28.2 17.9L26.6 18.8L25.4 20.2L24.0 22.8L23.2 25.8L22.8 30.0L22.9 32.0L23.4 35.2L24.2 38.1L24.8 39.3L25.4 40.1L26.9 41.4L28.4 42.2L30.0 42.8L31.7 43.0L35.4 42.9L36.4 42.4L37.3 41.7L38.5 39.8L39.8 37.0L40.3 34.3L40.3 31.2L40.1 29.4L40.8 28.7L41.1 27.5L41.1 25.8L40.9 24.4L40.5 23.3L39.1 20.8L37.4 18.9L36.2 18.1L35.0 17.6L33.3 17.3L30.5 17.3ZM31.4 22.2L32.5 22.2L33.1 22.5L33.7 23.2L34.2 24.3L34.4 26.2L34.8 26.8L35.2 28.4L35.9 29.1L35.3 32.9L34.3 35.8L33.9 36.6L33.0 37.5L32.2 37.8L31.1 37.6L30.5 37.1L29.6 35.5L29.1 33.6L28.8 30.6L28.8 26.8L29.2 24.8L30.0 23.2L30.7 22.5ZM52.3 16.5L49.6 19.5L47.6 24.5L47.3 27.5L47.4 29.9L47.2 30.6L47.2 31.6L47.6 33.5L47.5 38.1L47.8 40.3L48.8 42.5L49.4 43.3L51.2 44.6L52.0 44.9L53.4 45.2L55.2 45.2L56.5 44.7L57.7 43.8L59.0 41.7L59.8 40.2L61.2 36.9L61.7 36.0L61.9 36.2L62.1 38.0L63.5 40.0L63.8 40.9L64.8 42.1L65.0 43.0L65.4 43.6L66.3 44.0L66.9 44.0L68.7 43.5L69.6 43.1L70.4 42.2L70.5 41.5L68.6 37.2L68.6 36.2L67.8 32.9L67.5 30.3L67.1 28.7L66.8 26.2L66.8 23.1L67.0 20.6L66.5 20.1L64.5 19.4L61.7 17.5L59.6 16.5L58.7 16.4L56.4 15.6L54.6 15.6ZM57.2 21.1L58.4 21.6L59.5 23.1L59.8 24.4L59.6 26.5L55.8 37.8L55.1 39.2L54.5 39.9L54.1 39.9L53.5 39.1L53.2 36.4L53.2 32.3L54.0 26.4L54.8 23.9L55.9 21.8L56.5 21.2ZM91.1 0.0L90.1 0.3L89.2 1.3L88.4 3.3L87.6 6.7L87.9 17.1L87.1 17.2L83.5 16.7L81.8 16.7L79.7 17.0L78.7 17.8L76.5 21.2L76.0 23.8L75.3 25.9L74.7 28.1L74.8 29.7L74.6 30.8L74.6 32.5L74.9 33.0L74.9 34.6L75.3 35.8L74.9 37.1L74.8 39.1L75.6 41.9L76.4 43.0L76.5 43.7L77.0 44.4L78.4 45.1L82.3 45.8L84.4 45.8L84.8 45.5L86.6 43.4L86.7 42.9L88.3 41.0L88.7 41.7L88.6 42.1L89.2 43.8L89.2 44.9L89.6 45.7L90.5 46.4L92.2 46.9L93.3 46.9L94.4 46.5L95.4 45.5L95.4 44.8L94.8 41.9L94.8 39.2L94.2 31.8L94.1 24.9L94.2 13.1L95.4 3.0L95.1 1.7L94.4 0.7L92.8 0.0ZM85.2 21.7L85.6 21.8L86.3 22.9L86.7 25.7L87.1 26.6L87.1 27.3L86.4 29.4L86.4 30.6L85.2 34.4L84.7 37.2L84.2 38.4L84.1 39.3L83.3 40.8L82.5 41.6L82.3 41.6L81.8 41.2L81.2 40.3L80.7 39.1L80.6 33.6L81.1 32.4L81.8 28.3L83.2 23.9L84.1 22.3L84.5 21.8ZM107.9 19.7L106.9 19.7L105.4 20.3L104.5 21.3L103.6 23.1L102.8 26.5L102.6 28.6L102.0 30.2L102.0 32.5L101.6 33.5L101.6 35.1L101.2 36.1L101.2 36.9L101.4 37.2L101.4 38.6L101.8 39.4L101.8 39.8L101.3 40.4L101.6 41.3L102.8 42.4L106.1 43.2L107.1 43.2L108.4 42.7L108.6 42.3L108.5 33.1L109.5 23.3L110.2 21.0L110.0 20.6ZM105.5 8.3L104.8 8.9L104.5 9.4L104.0 10.9L104.1 11.9L104.8 13.3L105.3 13.8L106.6 14.6L108.2 15.1L109.7 15.0L111.3 14.0L112.9 11.9L113.1 11.3L113.1 10.0L112.5 8.7L111.5 8.0L109.9 7.7L108.7 7.7L106.2 8.0ZM116.4 19.2L115.8 20.7L115.9 23.9L116.3 24.5L116.3 32.5L116.4 33.6L116.8 34.8L116.8 39.1L116.9 39.9L117.3 40.8L118.7 42.4L120.0 43.1L121.4 43.3L124.8 42.8L125.3 42.1L124.9 40.3L125.2 39.9L125.4 37.6L125.9 35.2L127.4 31.6L128.9 29.6L129.1 29.8L129.5 32.1L130.1 33.0L130.2 33.7L131.1 35.3L131.3 36.1L132.3 38.1L134.5 41.1L135.0 41.6L135.9 42.0L136.7 42.0L137.3 42.2L138.9 42.2L139.8 41.7L140.3 40.7L140.3 39.2L139.9 38.2L139.1 37.4L138.2 35.8L137.0 32.5L136.3 29.8L135.8 26.4L135.7 21.7L135.2 20.3L134.6 19.6L134.0 19.4L133.4 18.9L131.3 18.8L129.7 19.0L128.5 20.1L127.2 21.5L125.5 24.8L125.4 25.5L124.7 26.5L123.3 30.7L123.1 31.0L122.9 30.7L122.7 25.1L122.0 19.8L121.7 19.5L121.3 19.5L120.3 18.9L119.6 18.3L117.6 18.2ZM151.7 18.7L149.9 18.9L148.2 19.7L147.0 20.7L146.2 22.4L145.0 25.6L144.9 27.0L144.5 28.2L144.6 28.9L144.2 31.0L144.3 32.0L144.1 32.6L143.6 37.8L144.0 39.4L144.5 40.3L146.1 41.7L148.6 43.2L150.7 43.6L152.4 43.5L154.6 42.8L155.6 41.8L155.7 42.2L154.5 46.2L154.2 47.6L153.1 49.5L151.9 50.7L149.9 52.0L149.2 52.1L146.2 51.3L144.7 50.2L143.7 49.8L142.5 50.0L142.0 50.5L141.8 51.2L141.8 52.5L142.0 53.2L143.0 54.3L144.5 55.3L147.6 56.5L150.0 56.9L152.1 56.7L154.3 56.0L155.9 54.9L158.0 52.2L159.8 48.2L161.0 44.3L161.3 41.5L161.8 39.1L161.9 29.9L162.4 26.1L162.2 24.7L161.8 23.8L159.2 21.4L155.9 19.6L154.0 19.0ZM154.1 24.5L154.8 24.7L155.4 25.4L156.2 27.5L156.2 30.0L155.6 33.0L155.7 34.6L155.4 35.4L153.9 37.2L152.9 39.2L152.0 40.2L151.2 40.2L150.0 38.9L149.5 38.1L149.5 34.3L150.5 31.2L150.6 30.2L151.1 29.3L152.4 25.7L153.1 24.7ZM170.8 34.2L169.5 34.9L169.0 35.5L169.0 35.9L168.5 37.0L168.3 37.9L167.7 39.0L167.3 40.9L167.4 42.0L167.8 43.0L168.4 43.6L169.0 43.9L172.7 44.7L174.1 44.7L174.7 44.2L175.2 41.2L175.2 39.2L174.4 37.8L174.6 36.3L172.9 34.6L171.8 34.2ZM183.2 34.2L181.9 34.9L181.5 35.5L181.5 35.9L181.0 37.0L180.7 37.9L180.1 39.0L179.7 40.9L179.8 42.0L180.2 43.0L180.8 43.6L181.5 43.9L185.1 44.7L186.5 44.7L187.2 44.2L187.6 41.2L187.6 39.2L186.9 37.8L187.1 36.3L185.3 34.6L184.3 34.2ZM195.7 34.2L194.3 34.9L193.9 35.5L193.9 35.9L193.4 37.0L193.2 37.9L192.5 39.0L192.1 40.9L192.2 42.0L192.7 43.0L193.3 43.6L193.9 43.9L197.5 44.7L199.0 44.7L199.6 44.2L200.0 41.2L200.0 39.2L199.3 37.8L199.5 36.3L197.7 34.6L196.7 34.2Z"/></svg></div>
+<!-- below the loading screen on purpose: what comes before a style sheet does not wait for it -->
+<link rel="stylesheet" href="/home/css/page.css?v=a425f414">
+<link rel="stylesheet" href="/home/css/rail.css?v=d9b9a7f2">
+<link rel="stylesheet" href="/home/css/hero.css?v=123cd444">
+<link id="fonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat+Brush&amp;family=Klee+One:wght@600&amp;display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat+Brush&amp;family=Klee+One:wght@600&amp;display=swap"></noscript>
 <!-- Ink-brush link icons -->
 <svg id="sprite" width="0" height="0" style="position:absolute" aria-hidden="true">
   <filter id="words-1" x="-6%" y="-20%" width="112%" height="140%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.045 0.05" numOctaves="1" seed="5"/><feDisplacementMap in="SourceGraphic" scale="6.5" xChannelSelector="R" yChannelSelector="G"/></filter>
@@ -144,13 +156,13 @@
   </div>
   <a class="cue" href="#top" aria-label="Scroll down"><img src="/home/scroll-arrow.webp?v=7acf0470" alt="" width="320" height="158"></a>
 </section>
-<script src="/home/js/ink.js?v=c90e1099"></script>
-<script src="/home/js/puppet.js?v=a31ac937"></script>
-<script src="/home/hero/cat.rig.js?v=d59b0273"></script>
-<script src="/home/hero/cat.js?v=c56a1bde"></script>
-<script src="/home/hero/branch.rig.js?v=25587f1f"></script>
-<script src="/home/hero/branch.js?v=0098dfe0"></script>
-<script src="/home/js/hero.js?v=493c381c"></script>
+<script src="/home/js/ink.js?v=169aa6de" fetchpriority="high"></script>
+<script src="/home/js/puppet.js?v=a31ac937" fetchpriority="high"></script>
+<script src="/home/hero/cat.rig.js?v=d59b0273" fetchpriority="high"></script>
+<script src="/home/hero/cat.js?v=793a8b49" fetchpriority="high"></script>
+<script src="/home/hero/branch.rig.js?v=25587f1f" fetchpriority="high"></script>
+<script src="/home/hero/branch.js?v=0098dfe0" fetchpriority="high"></script>
+<script src="/home/js/hero.js?v=1d63f5ea" fetchpriority="high"></script>
 
 <main id="top">
   <div class="post" aria-hidden="true"><div class="lamp" id="lamp" data-sheet="/home/sit/lamp.webp?v=db7a7ce6"><canvas></canvas></div></div>
@@ -316,10 +328,10 @@
 <script src="/home/js/lamp.rig.js?v=415f7918" defer></script>
 <script src="/home/js/lamp.js?v=5029617b" defer></script>
 <script src="/home/js/sitting-cat.rig.js?v=55469bf3" defer></script>
-<script src="/home/js/sitting-cat.js?v=fd7170d6" defer></script>
+<script src="/home/js/sitting-cat.js?v=77a5c5ee" defer></script>
 <script src="/home/js/stump.js?v=c44b44f4" defer></script>
 <script src="/home/js/scarf.js?v=1d43ab1a" defer></script>
-<script src="/home/js/forest.js?v=4abd9b4a" defer></script>
+<script src="/home/js/forest.js?v=10e49c72" defer></script>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
 </body>
