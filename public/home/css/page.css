@@ -13,7 +13,7 @@
   --pen: "Klee One", var(--sans);
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; overscroll-behavior-y: none; } /* no bounce past either end */
+html { -webkit-text-size-adjust: 100%; overscroll-behavior-y: none; overflow-x: clip; } /* no bounce past either end */
 body {
   margin: 0;
   background: var(--bg);
