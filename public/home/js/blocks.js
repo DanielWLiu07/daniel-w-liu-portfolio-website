@@ -97,7 +97,7 @@
     make('path', { 'class': 'dim', d: 'M0 0H1400V100H0Z' }, g); make('path', { 'class': 'ink-line', d: strokes(1400, 3.4, 2.6, 1) }, g); return b.shades[id] = { box: box, g: g };
   }
   function clear() {
-    if (chosen) shut(true); grid.classList.remove('blocks'); grid.querySelectorAll('.side, .ground').forEach(function (e) { e.remove(); });
+    if (chosen) shut(true); grid.classList.remove('blocks', 'moving'); grid.querySelectorAll('.side, .ground').forEach(function (e) { e.remove(); });
     knocks = []; blocks.forEach(function (b) { b.el.style.cssText = b.img.style.cssText = ''; b.el.classList.remove('small'); }); blocks = []; by = {}; width = 0; if (belt) belt.remove(); belt = null; grid.style.height = '';
   }
   /* Where everything belongs, with one block chosen or none. On the way down to the chosen one, every other part gives up what it can. */
@@ -207,9 +207,9 @@
       for (var k = 0; k < 4; k++) { b.v[q] += (STIFF[q][0] * (a - b.at[q]) - STIFF[q][1] * b.v[q]) * h; b.at[q] += b.v[q] * h; }
       if (Math.abs(a - b.at[q]) < 0.08 && Math.abs(b.v[q]) < 1) { b.at[q] = a; b.v[q] = 0; } else busy = true;
     } });
-    draw(); running = busy ? requestAnimationFrame(step) : 0;
+    draw(); running = busy ? requestAnimationFrame(step) : 0; if (!running) grid.classList.remove('moving');
   }
-  function wake() { if (!width) return; if (still.matches) return land(); if (!running) { last = performance.now(); running = requestAnimationFrame(step); } }
+  function wake() { if (!width) return; if (still.matches) return land(); if (!running) { grid.classList.add('moving'); last = performance.now(); running = requestAnimationFrame(step); } }
 
   /* A push is felt by all: the knock runs outward from the block, and each one dips as it passes, the far ones later and less. */
   function knock(from) {
