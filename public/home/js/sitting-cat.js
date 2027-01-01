@@ -15,7 +15,7 @@
     cape: D.cape.map(function (p, i) { var free = D.free[i]; return ink.chain(p, { k: 44, c: 6, carry: 0.8, sway: 0.008 + 0.12 * free, speed: 2.2, lag: 0.7, phase: i * 0.55, drag: 0.2 + 3 * free, max: 0.03 + 0.32 * free }); }),
     scarf0: [ink.chain(D.scarf0, { k: 50, c: 5.5, carry: 0.82, sway: 0.13, speed: 3.2, lag: 0.95, phase: 0, drag: 5, max: 0.5 })],
     scarf1: [ink.chain(D.scarf1, { k: 44, c: 5.5, carry: 0.82, sway: 0.14, speed: 2.8, lag: 0.9, phase: 1.9, drag: 5, max: 0.5 })],
-    tail: [ink.chain(D.tail, { k: 26, c: 6, carry: 0.93, sway: 0.085, speed: 1.2, lag: 0.5, phase: 0.6, drag: 3, max: 0.7 })]
+    tail: [ink.chain(D.tail, { k: 40, c: 7, carry: 0.93, sway: 0.05, speed: 1.2, lag: 0.5, phase: 0.6, drag: 1, max: 0.16 })]
   };
   /* The legs dangle over the edge and swing by turns, from hips hidden under the robe. */
   var legs = D.legs.map(function (p, i) { return chains['stub' + i] = [ink.chain(p, { k: 30, c: 5, carry: 0.9, sway: 0, speed: 1.5, lag: 0.25, phase: i * 2.6, drag: 2.2, max: 0.36 })]; });
@@ -111,7 +111,7 @@
 
   function show() {
     var on = complete && away; if (on === box.classList.contains('in')) return;
-    box.classList.toggle('in', on); if (ink.lamp) ink.lamp.show(on); if (!on) document.documentElement.style.cursor = ''; if (on) { scrollV = 1.6; } /* the cloth catches up with the jump */
+    box.classList.toggle('in', on); if (ink.lamp) ink.lamp.show(on); if (!on) document.documentElement.style.cursor = ''; if (on) setTimeout(function () { if (box.classList.contains('in')) scrollV = 1.2; }, 140); /* the cloth trails behind as it rises; it is the last to start (rail.css) */
   }
   function load() { /* nothing is fetched until the reader gets near, and never where there is no room for the cat */
     if (sheet.src || !box.clientWidth) return;
