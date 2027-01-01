@@ -5,7 +5,7 @@
   if (!button) return;
   const sword = button.querySelector('b');
   const LEAN = 7 * Math.PI / 180;
-  const STUCK = 204, FREE = 120, GIVE = 30; // in 2560ths of the picture, like the drawing
+  const STUCK = 142, FREE = 120, GIVE = 30; // in 2560ths of the picture, like the drawing
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const easeOut = (t) => 1 - (1 - t) ** 3;
   const easeInOut = (t) => t * t * (3 - 2 * t);
@@ -15,7 +15,7 @@
   const show = (value, shake = 0) => {
     out = value;
     button.pulled = value; // the scarf follows this
-    sword.style.translate = `${shake * unit()}px ${(STUCK - value) * unit()}px`;
+    sword.style.translate = `calc(${shake} * var(--u)) calc(${STUCK - value} * var(--u))`;
   };
   const move = (to, ms, ease = easeOut, shake = 0) => new Promise((done) => {
     cancelAnimationFrame(frame);
@@ -30,7 +30,7 @@
 
   const draw = async () => {
     busy = true;
-    await move(STUCK + 70, 420);
+    await move(STUCK + 80, 420);
     const taken = !button.dispatchEvent(new CustomEvent('sword:drawn', { bubbles: true, cancelable: true }));
     if (taken) return;
     await new Promise((done) => setTimeout(done, 700));

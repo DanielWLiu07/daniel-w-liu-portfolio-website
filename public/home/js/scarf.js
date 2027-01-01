@@ -68,19 +68,16 @@
     draw();
   }, '20%');
 
-  const load = () => {
+  button.dress = () => { // forest.js calls this, and shows the scene when the cloth is ready too
     const sheet = new Image();
     sheet.src = canvas.dataset.sheet;
-    sheet.decode().then(() => {
+    return ink.loaded(sheet).then(() => {
       ink.texture(gl, sheet, true);
       ready = true;
       for (let i = 0; i < 120; i++) step(1 / 120, 0);
-      size(); draw(); run();
-    }).catch(() => {});
+      run();
+    });
   };
-  new IntersectionObserver((entries, watch) => {
-    if (entries.some((e) => e.isIntersecting)) { watch.disconnect(); load(); }
-  }, { rootMargin: '60%' }).observe(button);
-  addEventListener('resize', () => { if (ready) size(); });
+  new ResizeObserver(() => { if (ready && canvas.clientWidth) { size(); draw(); } }).observe(canvas);
   canvas.addEventListener('webglcontextlost', () => { ready = false; canvas.hidden = true; });
 })();

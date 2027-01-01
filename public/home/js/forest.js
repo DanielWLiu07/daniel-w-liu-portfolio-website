@@ -1,6 +1,6 @@
 /* The forest at the end of the page. It arrives and leaves as the opening does when the reader scrolls back up to it (hero.js, same numbers):
    off screen its layers are folded down, the far ones the most; on the way in they rise on a spring and are still settling when the page
-   stops; on the way out they sink at their own pace. The ground never leaves its place, so the end of the page is never empty. */
+   stops; on the way out they sink at their own pace. The ground never leaves its place. */
 (() => {
   const land = document.querySelector('.land');
   if (!land) return;
@@ -43,16 +43,28 @@
 
   addEventListener('scroll', () => { if (seen) { measure(); ask(); } }, { passive: true });
   addEventListener('resize', () => { if (seen) { measure(); ask(); } });
+  new ResizeObserver(() => { if (seen) { measure(); ask(); } }).observe(land.parentElement); // the page grows and shrinks with the blocks
   if (matchMedia('(hover: hover)').matches) {
     addEventListener('pointermove', (e) => { if (seen) { wantX = e.clientX / innerWidth * 2 - 1; wantY = e.clientY / innerHeight * 2 - 1; ask(); } }, { passive: true });
   }
 
-  /* The pictures are fetched two screens ahead. */
+  /* All or nothing: the page ends after the projects until every picture is here, then the whole scene is added below.
+     Fetching starts two screens ahead and is tried three times. */
+  const fetched = (src) => { const img = new Image(); img.src = src; return ink.loaded(img); };
+  const load = (tries = 3) => Promise.all([
+    ...[...land.querySelectorAll('img'), ...sword.querySelectorAll('img')].map((img) => {
+      img.loading = 'eager';
+      if (img.complete && !img.naturalWidth) img.src = img.src; // it failed before: ask again
+      return ink.loaded(img);
+    }),
+    ...[...land.querySelectorAll('.mist u')].map((el) => fetched(el.style.backgroundImage.slice(5, -2))),
+    sword.dress && sword.dress(),
+  ]).then(
+    () => land.parentElement.classList.add('grown'),
+    () => { if (tries > 1) setTimeout(load, 3000, tries - 1); });
   new IntersectionObserver(([entry], watch) => {
-    if (!entry.isIntersecting) return;
-    watch.disconnect();
-    for (const img of land.querySelectorAll('img')) { img.loading = 'eager'; img.decode().catch(() => {}); }
-  }, { rootMargin: '0px 0px 200%' }).observe(land);
+    if (entry.isIntersecting) { watch.disconnect(); load(); }
+  }, { rootMargin: '0px 0px 200%' }).observe(document.querySelector('.works'));
   new IntersectionObserver(([entry]) => {
     seen = entry.isIntersecting;
     land.classList.toggle('pop', seen); // petals fall only while someone can see them

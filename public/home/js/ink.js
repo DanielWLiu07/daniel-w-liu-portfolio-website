@@ -66,6 +66,16 @@ window.ink = (function () {
     };
   }
 
+  /* Settles when a picture has loaded. Decoding it early only saves a hitch: browsers may refuse or stall, so it is never waited on for long. */
+  function loaded(img) {
+    return new Promise(function (done, fail) {
+      if (img.complete && img.naturalWidth) return done();
+      img.addEventListener('load', done, { once: true }); img.addEventListener('error', fail, { once: true });
+    }).then(function () {
+      return Promise.race([img.decode().catch(function () {}), new Promise(function (done) { setTimeout(done, 1200); })]);
+    });
+  }
+
   /* The still picture, for browsers that cannot run the moving one. */
   function picture(box, src) {
     if (box.querySelector('img')) return;
@@ -106,5 +116,5 @@ window.ink = (function () {
     }
   }
 
-  return { still: still, clamp: clamp, beat: beat, loop: loop, pusher: pusher, fit: fit, picture: picture, program: program, attribute: attribute, triangles: triangles, texture: texture, grid: grid, rig: {} };
+  return { still: still, clamp: clamp, beat: beat, loop: loop, pusher: pusher, fit: fit, loaded: loaded, picture: picture, program: program, attribute: attribute, triangles: triangles, texture: texture, grid: grid, rig: {} };
 })();
