@@ -16,7 +16,7 @@ Autonomous produce-harvesting robot (HT6 hackathon): a rover + robotic arm with 
 
 **Home** - One static page with everything on it: experience, projects, résumé and links. Served from `public/home.html` through a rewrite in `next.config.ts`, so it loads no framework bundle. It opens on an ink landscape; styles are in `public/home/css`, the moving parts in `public/home/js` and `public/home/hero`, and the files are linked with a `?v=` tag of their contents
 
-**Landing** - Parallax mountains with animated sun, ink splash transitions (in `app/page.tsx`, no longer routed at `/`)
+**Landing** - Parallax mountains with animated sun, ink splash transitions (the 2026 home page, kept at `/editions/2026`; see `app/editions`)
 
 **About** - Watercolor reveal animation, sparkle overlays
 
@@ -30,7 +30,7 @@ Autonomous produce-harvesting robot (HT6 hackathon): a rover + robotic arm with 
 
 ## Stack
 
-- Next.js 15 / React / TypeScript
+- Next.js 16 / React / TypeScript
 - Three.js for 3D scenes
 - GSAP for animations
 - Tailwind CSS

@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
+import { LANDING_2026 } from '@/lib/editions'
 import { usePerformanceMode } from '@/contexts/performance-mode-context'
 import { prefetchCasinoInBackground } from './preload-casino'
 
@@ -19,7 +20,7 @@ export default function CasinoPrefetch() {
   const pathname = usePathname()
   const { mode, isHydrated } = usePerformanceMode()
   // Lite visitors never load the casino; on the home page wait for their pick.
-  const eligible = isHydrated && mode !== 'low' && !(pathname === '/' && mode === null)
+  const eligible = isHydrated && mode !== 'low' && !(pathname === LANDING_2026 && mode === null)
     && !pathname?.startsWith('/resume') && !pathname?.startsWith('/panel')
 
   useEffect(() => {

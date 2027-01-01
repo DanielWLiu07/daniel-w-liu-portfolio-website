@@ -24,8 +24,8 @@ const nextConfig: NextConfig = {
   // no JavaScript bundle, fonts or page transitions. It skips app/layout.tsx
   // entirely, which is the point, since that layout wraps every route in the
   // transition, the navbar and the casino prefetch. The interactive site still
-  // lives at /about, /experience, /projects and /resume. `beforeFiles` makes
-  // this win over app/page.tsx, which stays in place but unreachable at /.
+  // lives at /about, /experience, /projects and /resume, and its landing page
+  // at /editions/2026 (see app/editions).
   async rewrites() {
     return {
       beforeFiles: [{ source: '/', destination: '/home.html' }],
