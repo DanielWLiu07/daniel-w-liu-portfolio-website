@@ -202,8 +202,8 @@ footer { margin-top: 3.25rem; padding-top: 1.25rem; border-top: 1px solid var(--
 .pull .lip { position: absolute; left: calc(-134.0 * var(--u)); bottom: calc(-76.7 * var(--u)); width: calc(429.0 * var(--u)); height: auto; pointer-events: none; } /* the front of the stump, over the blade */
 .mist { position: absolute; left: -12%; width: 124%; height: 46%; bottom: 12%; will-change: transform, opacity; } .mist ~ .mist { bottom: 4%; height: 40%; } /* drifts between the layers, lies thickest while the scene unfolds (forest.js) */
 .mist u { position: absolute; inset: 0 -50% 0 0; background: 0 0 / 33.3333% 100% repeat-x; } .land.pop .mist u { animation: drift 80s linear infinite; } .land.pop .mist ~ .mist u { animation-duration: 55s; } @keyframes drift { to { translate: -33.3333% 0; } }
-.land i { position: absolute; top: -7%; margin-left: 12vw; width: 1.7rem; height: 1.7rem; scale: var(--z); opacity: 0; background: url(/home/hero/petals.webp?v=43d1faf0) 0 0 / 400% 100%; }
-.land.pop i { animation: petal var(--t) var(--d) linear infinite; } @keyframes petal { from { opacity: 1; translate: 0 0; rotate: 0deg; } to { opacity: 1; translate: -14vw 29vw; rotate: -520deg; } }
+.land i { position: absolute; top: 2%; margin-left: 12vw; width: 1.7rem; height: 1.7rem; scale: var(--z); opacity: 0; background: url(/home/hero/petals.webp?v=43d1faf0) 0 0 / 400% 100%; }
+.land.pop i { animation: petal var(--t) var(--d) linear infinite; } @keyframes petal { from { opacity: 0; translate: 0 0; rotate: 0deg; } 9% { opacity: 1; } to { opacity: 1; translate: -14vw 29vw; rotate: -520deg; } }
 /* On phones and tablets the same scene is cropped round the sword, and a tap pulls it, so that a swipe still scrolls. */
 @media not all and (min-width: 62rem) { :root { --land-w: max(100vw, 58rem); --land-x: calc(50vw - var(--land-w) / 2); } .works { --land-gap: 0.235; } .pull { touch-action: pan-y; } }
 main:not(.grown) :is(.land, .pull) { display: none; } main:not(.grown) .works { padding-bottom: 3.5rem; } /* until all its pictures are here (forest.js) */
