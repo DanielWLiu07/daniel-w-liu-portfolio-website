@@ -1,6 +1,6 @@
-/* The forest at the end of the page. It arrives and leaves as the opening does when the reader scrolls back up to it (hero.js, same numbers):
-   off screen its layers are folded down, the far ones the most; on the way in they rise on a spring and are still settling when the page
-   stops; on the way out they sink at their own pace. The ground never leaves its place. */
+/* The scene at the end of the page. Off screen its layers are folded down, the far ones the most; on the way in they rise on a spring and are
+   still settling when the page stops. On the way out they sink behind the grass. They never stand higher than at rest: above is the page's text.
+   The ground never leaves its place. */
 (() => {
   const land = document.querySelector('.land');
   if (!land) return;
@@ -26,7 +26,7 @@
   const draw = (now) => {
     queued = false;
     if (!seen || still.matches) return;
-    const step = Math.min(0.05, Math.max(0, (now - before) / 1000));
+    const gap = Math.max(0, (now - before) / 1000), step = gap > 0.1 ? 1 / 60 : Math.min(0.05, gap); // after a rest: start with an ordinary frame
     before = now;
     const pull = 1 - Math.exp(-7 * step);
     leanX += (wantX - leanX) * pull;
@@ -34,7 +34,7 @@
     unfold(step);
     const reach = Math.min(innerWidth, 1800) * 0.13;
     for (const { el, depth } of layers) {
-      el.style.transform = `translate3d(${(-leanX * (0.2 - depth) * reach).toFixed(2)}px,${(fold * depth * innerHeight * 0.75 - left * depth - leanY * (0.2 - depth) * reach * 0.45).toFixed(2)}px,0)`;
+      el.style.transform = `translate3d(${(-leanX * (0.2 - depth) * reach).toFixed(2)}px,${((fold * innerHeight * 0.55 + left * 0.35) * depth - leanY * (0.2 - depth) * reach * 0.2).toFixed(2)}px,0)`;
     }
     for (const el of mist) el.style.opacity = (0.62 + 0.38 * ink.clamp(fold * 1.6, 0, 1)).toFixed(3); // the feet stay in mist until the scene stands
     if (Math.abs(wantX - leanX) + Math.abs(wantY - leanY) > 0.003 || (away && fold !== 1)) ask();
